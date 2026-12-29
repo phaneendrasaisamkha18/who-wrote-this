@@ -3,63 +3,75 @@ import type { Sample } from '@/types';
 export const SAMPLES: Sample[] = [
   {
     id: 'H1',
-    format: 'email',
+    format: 'letter',
     source: 'human',
-    meta: {
-      from: 'TODO_HUMAN',
-      subject: 'TODO_HUMAN',
-    },
-    text: 'TODO_HUMAN',
+    text: "I didn't hear the rising bell this morning, then I broke my shoestring while I was hurrying to dress and dropped my collar button down my neck. I was late for breakfast and also for first-hour recitation. I forgot to take any blotting paper and my fountain pen leaked.",
     clues: [
       {
-        quote: 'TODO_HUMAN',
-        note: 'Pending human sample.',
+        quote: 'broke my shoestring while I was hurrying to dress',
+        note: 'small, clumsy, very particular mishap',
+      },
+      {
+        quote: 'my fountain pen leaked',
+        note: 'plain annoyance with no neat lesson',
       },
     ],
-    explanation: 'Pending human sample.',
-    origin: 'Written by a real person',
+    explanation: 'A person wrote this. The troubles just pile up, the way a real bad morning does.',
+    origin: 'Jean Webster, Daddy-Long-Legs (1912)',
   },
   {
     id: 'H2',
-    format: 'review',
+    format: 'letter',
     source: 'human',
-    text: 'TODO_HUMAN',
+    text: "I'm in the basket-ball team and you ought to see the bruise on my left shoulder. It's blue and mahogany with little streaks of orange. Julia Pendleton tried for the team, but she didn't get in. Hooray!",
     clues: [
       {
-        quote: 'TODO_HUMAN',
-        note: 'Pending human sample.',
+        quote: 'blue and mahogany with little streaks of orange',
+        note: 'odd, exact observation',
+      },
+      {
+        quote: 'Hooray!',
+        note: 'unfiltered, slightly petty joy',
       },
     ],
-    explanation: 'Pending human sample.',
-    origin: 'Written by a real person',
+    explanation: 'A person wrote this. The voice is proud and a little unkind.',
+    origin: 'Jean Webster, Daddy-Long-Legs (1912)',
   },
   {
     id: 'H3',
-    format: 'chat',
+    format: 'letter',
     source: 'human',
-    text: 'TODO_HUMAN',
+    text: "Will you please forgive me for the letter I wrote you yesterday? After I posted it I was sorry, and tried to get it back, but that beastly mail clerk wouldn't give it back to me.",
     clues: [
       {
-        quote: 'TODO_HUMAN',
-        note: 'Pending human sample.',
+        quote: 'tried to get it back',
+        note: 'regret shown through an action',
+      },
+      {
+        quote: 'that beastly mail clerk',
+        note: 'blame tossed at a bystander',
       },
     ],
-    explanation: 'Pending human sample.',
-    origin: 'Written by a real person',
+    explanation: 'A person wrote this, long before anyone could unsend a message.',
+    origin: 'Jean Webster, Daddy-Long-Legs (1912)',
   },
   {
     id: 'H4',
-    format: 'commit',
+    format: 'letter',
     source: 'human',
-    text: 'TODO_HUMAN',
+    text: 'SIR: Yours of the 7th inst. at hand. In compliance with the instructions received through your secretary, I leave on Friday next to spend the summer at Lock Willow Farm.',
     clues: [
       {
-        quote: 'TODO_HUMAN',
-        note: 'Pending human sample.',
+        quote: 'Yours of the 7th inst. at hand',
+        note: 'stiff business formula of its day',
+      },
+      {
+        quote: 'In compliance with the instructions received through your secretary',
+        note: 'sounds robotic, but is deliberately icy',
       },
     ],
-    explanation: 'Pending human sample.',
-    origin: 'Written by a real person',
+    explanation: 'A person wrote this. The cold formality shows annoyance; polish is not proof of AI.',
+    origin: 'Jean Webster, Daddy-Long-Legs (1912)',
   },
   {
     id: 'H5',
@@ -157,20 +169,20 @@ export const SAMPLES: Sample[] = [
   },
   {
     id: 'A5',
-    format: 'product',
+    format: 'letter',
     source: 'ai',
-    text: 'The Harbour Mug holds 350 ml and is glazed by hand, so no two are quite alike. The wide handle fits three fingers comfortably. Dishwasher safe, though we still rinse ours in the sink.',
+    text: "Dear Aunt May, the train was late and my hat did not survive it. I have taken the little room above the bakery, which smells of bread from five o'clock and is therefore the finest room in town. Please do not send the umbrella. I have already borrowed two.",
     clues: [
       {
-        quote: 'no two are quite alike',
-        note: 'A well-worn craft-shop phrase.',
+        quote: "which smells of bread from five o'clock and is therefore the finest room in town",
+        note: 'very neatly shaped charm',
       },
       {
-        quote: 'though we still rinse ours in the sink',
-        note: 'A made-up habit that sounds like a small shop owner.',
+        quote: 'I have already borrowed two',
+        note: 'tidy punchline ending',
       },
     ],
-    explanation: 'This was AI. A specific detail is not always a lived one.',
+    explanation: 'This was AI imitating an old letter. Old-fashioned charm is a style, not proof of a person.',
     origin: 'Generated by an AI model',
   },
 ];

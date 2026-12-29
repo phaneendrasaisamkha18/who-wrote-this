@@ -7,7 +7,7 @@ const FORMAT_LABELS: Record<Format, string> = {
   chat: 'Chat message',
   commit: 'Commit message',
   literary: 'Literary excerpt',
-  product: 'Product description',
+  letter: 'Letter',
 };
 
 type Segment =
@@ -144,7 +144,15 @@ export function Specimen({ sample, revealed = false }: SpecimenProps) {
         </blockquote>
       )}
 
-      {(sample.format === 'review' || sample.format === 'product') && (
+      {sample.format === 'letter' && (
+        <div className="border-y border-[#E0D6C8] py-5">
+          <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.5] text-[#231A16]">
+            {renderedBody}
+          </p>
+        </div>
+      )}
+
+      {sample.format === 'review' && (
         <div className="border-y border-[#E0D6C8] py-5">
           <p className="whitespace-pre-line text-[1.0625rem] leading-[1.72] text-[#231A16]">
             {renderedBody}

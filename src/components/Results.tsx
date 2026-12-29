@@ -11,7 +11,7 @@ const FORMAT_LABELS: Record<Format, string> = {
   chat: 'Chat message',
   commit: 'Commit message',
   literary: 'Literary excerpt',
-  product: 'Product description',
+  letter: 'Letter',
 };
 
 type ResultsProps = {

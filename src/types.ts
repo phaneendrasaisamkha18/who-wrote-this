@@ -1,6 +1,6 @@
 export type Source = 'human' | 'ai';
 
-export type Format = 'email' | 'review' | 'chat' | 'commit' | 'literary' | 'product';
+export type Format = 'email' | 'review' | 'chat' | 'commit' | 'literary' | 'letter';
 
 export type Clue = {
   quote: string;

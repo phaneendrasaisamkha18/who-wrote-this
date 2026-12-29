@@ -6,26 +6,88 @@
 @import "@fontsource/dm-sans/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
+@import "tw-animate-css";
 
 :root {
-  --bg-cream: #FBF7F0;
+  --bg-paper: #FBF7F0;
+  --bg-card: #FFFCF7;
   --surface-sand: #F2EAE0;
+  --border-sand: #E8DFD3;
   --ink-espresso: #231A16;
+  --ink-muted: #6B5B53;
+  --human: #3E6254;
+  --human-wash: #EBF2EE;
+  --ai: #9E4226;
+  --ai-wash: #FAEEE9;
   --accent-terracotta: #C25E3E;
-  --accent-deep-terracotta: #9E4226;
-  --accent-sage: #4A6B5D;
-  --rule-taupe: #E0D6C8;
+
+  --background: #FBF7F0;
+  --foreground: #231A16;
+  --card: #FFFCF7;
+  --card-foreground: #231A16;
+  --popover: #FFFCF7;
+  --popover-foreground: #231A16;
+  --primary: #231A16;
+  --primary-foreground: #FBF7F0;
+  --secondary: #F2EAE0;
+  --secondary-foreground: #231A16;
+  --muted: #F2EAE0;
+  --muted-foreground: #6B5B53;
+  --accent: #F2EAE0;
+  --accent-foreground: #231A16;
+  --destructive: #9E4226;
+  --border: #E8DFD3;
+  --input: #E8DFD3;
+  --ring: #231A16;
+  --radius: 1rem;
+}
+
+@theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+
   html,
   body {
-    background-color: var(--bg-cream);
+    background-color: var(--bg-paper);
     color: var(--ink-espresso);
-    font-family: "DM Sans", sans-serif;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
@@ -37,24 +99,32 @@
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-.editorial-double-rule {
-  height: 5px;
-  border-top: 1px solid var(--rule-taupe);
-  border-bottom: 1px solid var(--rule-taupe);
+.card-tactile {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-sand);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px -16px rgba(35, 26, 22, 0.12);
 }
 
-.hover-lift {
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hover-lift:hover {
-    transform: translateY(-2px);
-  }
+.clue-underline {
+  box-decoration-break: slice;
+  -webkit-box-decoration-break: slice;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  transition: background-size 450ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
 }
 
 @media (hover: none), (pointer: coarse) {
   .key-hint {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clue-underline,
+  .ambient-glow {
+    animation: none !important;
+    transition: none !important;
   }
 }
