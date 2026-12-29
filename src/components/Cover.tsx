@@ -86,7 +86,7 @@ function HeroStamp({ visible, reduced }: { visible: boolean; reduced: boolean | 
     <motion.div
       initial={reduced ? { opacity: 1, scale: 1, rotate: -7 } : { opacity: 0, scale: 1.35, rotate: -13 }}
       animate={{ opacity: 1, scale: 1, rotate: -7 }}
-      transition={reduced ? { duration: 0 } : { duration: 0.28, delay: 0.55, ease: EASE_EDITORIAL }}
+      transition={reduced ? { duration: 0 } : { duration: 0.26, delay: 0.3, ease: EASE_EDITORIAL }}
       className="shrink-0 select-none"
       aria-hidden="true"
     >
@@ -229,27 +229,27 @@ export function Cover({ bestScore, totalRounds, onStart }: CoverProps) {
           </div>
 
           {/* Right Column: Fanned Stack of 3 Paper Cards */}
-          <div className="overflow-x-clip px-3 py-5 sm:px-6 lg:py-4">
+          <div className="overflow-x-clip px-6 py-10 sm:px-8 lg:py-8">
             <div
               onMouseEnter={() => setStackHovered(true)}
               onMouseLeave={() => setStackHovered(false)}
-              className="relative mx-auto max-w-[460px]"
+              className="relative mx-auto max-w-[440px]"
             >
               {/* Back Card: Git commit (-4deg, peeking top-left) */}
               <motion.div
                 aria-hidden="true"
                 animate={{
                   rotate: stackHovered && !prefersReducedMotion ? -1.5 : -4,
-                  x: stackHovered && !prefersReducedMotion ? -6 : -12,
-                  y: stackHovered && !prefersReducedMotion ? -10 : -18,
+                  x: stackHovered && !prefersReducedMotion ? -8 : -18,
+                  y: stackHovered && !prefersReducedMotion ? -18 : -34,
                 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                className="card-tactile pointer-events-none absolute inset-x-3 top-0 z-0 px-5 py-4"
+                className="card-tactile pointer-events-none absolute inset-x-0 top-0 z-0 px-5 py-3.5"
               >
                 <p className="font-mono-commit text-sm font-medium text-[#6B5B53]">
                   main · 2 files changed
                 </p>
-                <p className="font-mono-commit mt-2 text-sm leading-relaxed text-[#231A16]/80">
+                <p className="font-mono-commit mt-1.5 text-sm leading-relaxed text-[#231A16]/80">
                   fix: debounce search input before fetch
                 </p>
               </motion.div>
@@ -259,11 +259,11 @@ export function Cover({ bestScore, totalRounds, onStart }: CoverProps) {
                 aria-hidden="true"
                 animate={{
                   rotate: stackHovered && !prefersReducedMotion ? 1.2 : 3,
-                  x: stackHovered && !prefersReducedMotion ? 8 : 14,
-                  y: stackHovered && !prefersReducedMotion ? 10 : 18,
+                  x: stackHovered && !prefersReducedMotion ? 10 : 20,
+                  y: stackHovered && !prefersReducedMotion ? 18 : 34,
                 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                className="card-tactile pointer-events-none absolute inset-x-2 bottom-0 z-10 px-5 py-4"
+                className="card-tactile pointer-events-none absolute inset-x-0 bottom-0 z-10 px-5 py-3.5"
               >
                 <div className="space-y-0.5 text-sm text-[#6B5B53]">
                   <p className="grid grid-cols-[4rem_1fr]">
@@ -279,7 +279,7 @@ export function Cover({ bestScore, totalRounds, onStart }: CoverProps) {
                     <span className="font-medium text-[#231A16]">Bike rack keys</span>
                   </p>
                 </div>
-                <p className="mt-2 text-sm text-[#231A16]/80">
+                <p className="mt-1.5 text-sm text-[#231A16]/80">
                   Spare keys are at reception. Sign the logbook if you borrow one.
                 </p>
               </motion.div>
@@ -336,7 +336,7 @@ export function Cover({ bestScore, totalRounds, onStart }: CoverProps) {
                       transition={
                         prefersReducedMotion
                           ? { duration: 0 }
-                          : { duration: 0.25, delay: 0.65, ease: EASE_EDITORIAL }
+                          : { duration: 0.25, delay: 0.35, ease: EASE_EDITORIAL }
                       }
                       className="flex-1 text-sm leading-snug text-[#231A16]"
                     >
