@@ -116,7 +116,7 @@ export function buildCopyText(stats: GameStats, records: RoundRecord[]): string 
   const marks = records.map((r) => (r.isCorrect ? '✓' : '×')).join(' ');
   return [
     `Who Wrote This? — ${stats.score}/${stats.total} (${stats.accuracyPct}%)`,
-    `${stats.verdict} · Best streak: ${stats.bestStreak}`,
+    `${stats.verdict} | Best streak: ${stats.bestStreak}`,
     `Human spotted: ${stats.humanCorrect}/${stats.humanTotal} | AI spotted: ${stats.aiCorrect}/${stats.aiTotal}`,
     `${stats.biasTitle}`,
     marks,
