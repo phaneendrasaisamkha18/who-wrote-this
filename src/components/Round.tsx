@@ -1,8 +1,9 @@
-import { useEffect, useId, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import NumberFlow from '@number-flow/react';
 import { ArrowRight, Check, Cpu, Flame, Pen, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FORMAT_LABELS, Specimen } from '@/components/Specimen';
+import { TiltCard } from '@/components/TiltCard';
 import type { RoundRecord, Sample, Source } from '@/types';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
@@ -25,67 +26,40 @@ type RoundProps = {
   onNext: () => void;
 };
 
-function ArchivalStamp({ source, reduced }: { source: Source; reduced: boolean | null }) {
-  const filterId = useId();
+function StaticInkStamp({ source, reduced }: { source: Source; reduced: boolean | null }) {
   const isHuman = source === 'human';
   const color = isHuman ? '#3E6254' : '#9E4226';
   const label = isHuman ? 'HUMAN' : 'AI';
 
   return (
     <motion.div
-      initial={reduced ? { opacity: 1, scale: 1, rotate: -8 } : { scale: 1.35, opacity: 0, rotate: -14 }}
+      initial={reduced ? { opacity: 1, scale: 1, rotate: -8 } : { scale: 1.6, opacity: 0, rotate: -15 }}
       animate={{ scale: 1, opacity: 1, rotate: -8 }}
       transition={reduced ? { duration: 0 } : { duration: 0.24, ease: EASE_EDITORIAL }}
       className="shrink-0 select-none"
       aria-hidden="true"
     >
-      <svg
-        width="82"
-        height="30"
-        viewBox="0 0 82 30"
-        className="overflow-visible"
-      >
-        <defs>
-          <filter id={filterId} x="-8%" y="-8%" width="116%" height="116%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="3" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-        <g filter={`url(#${filterId})`}>
-          <rect
-            x="1"
-            y="1"
-            width="80"
-            height="28"
-            rx="3"
-            fill="none"
-            stroke={color}
-            strokeWidth="1.75"
-          />
-          <rect
-            x="3.5"
-            y="3.5"
-            width="75"
-            height="23"
-            rx="1.5"
-            fill="none"
-            stroke={color}
-            strokeWidth="0.75"
-            strokeOpacity="0.65"
-          />
-          <text
-            x="41"
-            y="19"
-            textAnchor="middle"
-            fill={color}
-            fontFamily='"DM Sans", sans-serif'
-            fontSize="12"
-            fontWeight="700"
-            letterSpacing="2"
-          >
-            {label}
-          </text>
-        </g>
+      <svg width="82" height="30" viewBox="0 0 82 30" className="overflow-visible">
+        <rect x="1" y="1" width="80" height="28" rx="3" fill="none" stroke={color} strokeWidth="1.8" />
+        <rect x="3.5" y="3.5" width="75" height="23" rx="1.5" fill="none" stroke={color} strokeWidth="0.75" strokeOpacity="0.68" />
+        <text
+          x="41"
+          y="19"
+          textAnchor="middle"
+          fill={color}
+          fontFamily='"DM Sans", sans-serif'
+          fontSize="12"
+          fontWeight="700"
+          letterSpacing="2"
+        >
+          {label}
+        </text>
+        {/* Static rubber-ink stipples */}
+        <circle cx="12" cy="2.5" r="0.85" fill="#FFFCF7" />
+        <circle cx="28" cy="28" r="0.8" fill="#FFFCF7" />
+        <circle cx="62" cy="2.2" r="0.8" fill="#FFFCF7" />
+        <circle cx="74" cy="24" r="0.85" fill="#FFFCF7" />
+        <circle cx="46" cy="14.5" r="0.55" fill="#FFFCF7" />
       </svg>
     </motion.div>
   );
@@ -97,6 +71,7 @@ function RoundStage({
   totalRounds,
   guess,
   isLocked,
+  isSuspense,
   isRevealed,
   isLastRound,
   isCorrect,
@@ -111,6 +86,7 @@ function RoundStage({
   totalRounds: number;
   guess: Source | null;
   isLocked: boolean;
+  isSuspense: boolean;
   isRevealed: boolean;
   isLastRound: boolean;
   isCorrect: boolean;
@@ -129,16 +105,27 @@ function RoundStage({
   }, [sampleRef, isLocked]);
 
   const isHumanSource = sample.source === 'human';
+  const humanPressed = isSuspense && guess === 'human';
+  const aiPressed = isSuspense && guess === 'ai';
+
+  // Stamp impact recoil (scale 1 -> 0.992 -> 1) and wrong-guess nudge (6px)
+  const cardReactionAnimate = reduced
+    ? { x: 0, scale: 1 }
+    : isRevealed
+      ? isCorrect
+        ? { x: 0, scale: [1, 0.992, 1] }
+        : { x: [0, -6, 6, -4, 4, 0], scale: [1, 0.992, 1] }
+      : { x: 0, scale: 1 };
 
   return (
     <motion.div
-      initial={reduced ? { opacity: 1 } : { opacity: 0, y: 24, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={reduced ? { opacity: 1 } : { opacity: 0, x: -24 }}
-      transition={reduced ? { duration: 0 } : { duration: 0.28, ease: EASE_EDITORIAL }}
+      initial={reduced ? { opacity: 1 } : { opacity: 0, y: 20, rotateX: 6, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      exit={reduced ? { opacity: 1 } : { opacity: 0, x: -28, rotateZ: -0.8 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.26, ease: EASE_EDITORIAL }}
       className="flex flex-col gap-3.5"
     >
-      {/* Question / Verdict Bar slot (stable height so nothing above the action area jumps) */}
+      {/* Question / Verdict Bar slot */}
       <div className="min-h-[54px] flex items-center" aria-live="polite">
         {!isRevealed ? (
           <h2 className="font-serif-display text-[1.75rem] leading-tight text-[#231A16] sm:text-[2rem]">
@@ -166,37 +153,38 @@ function RoundStage({
         )}
       </div>
 
-      {/* Specimen Card */}
-      <motion.article
-        ref={sampleRef}
-        tabIndex={-1}
-        aria-label={`Sample ${roundIndex + 1} of ${totalRounds}`}
-        animate={
-          isRevealed && !isCorrect && !reduced
-            ? { x: [0, -6, 6, -4, 4, 0] }
-            : { x: 0 }
-        }
-        transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
-        className="card-tactile px-5 py-4 outline-none sm:px-7 sm:py-5"
+      {/* Specimen Card with ±2deg TiltCard (paused once locked/revealed) and stamp recoil */}
+      <motion.div
+        animate={cardReactionAnimate}
+        transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
       >
-        <div className="mb-2.5 flex min-h-[30px] items-center justify-between gap-4">
-          <span className="text-sm font-medium text-[#6B5B53]">
-            {FORMAT_LABELS[sample.format]}
-          </span>
-          {isRevealed && <ArchivalStamp source={sample.source} reduced={reduced} />}
-        </div>
+        <TiltCard maxTilt={2} paused={isLocked} className="paper-cardstock px-5 py-4 sm:px-7 sm:py-5">
+          <article
+            ref={sampleRef}
+            tabIndex={-1}
+            aria-label={`Sample ${roundIndex + 1} of ${totalRounds}`}
+            className="relative outline-none"
+          >
+            <div className="mb-2.5 flex min-h-[30px] items-center justify-between gap-4">
+              <span className="text-sm font-medium text-[#6B5B53]">
+                {FORMAT_LABELS[sample.format]}
+              </span>
+              {isRevealed && <StaticInkStamp source={sample.source} reduced={reduced} />}
+            </div>
 
-        <Specimen
-          sample={sample}
-          revealed={isRevealed}
-          activeClueIndex={activeClueIndex}
-          onActiveClueChange={setActiveClueIndex}
-          instantUnderlines={Boolean(reduced)}
-        />
-      </motion.article>
+            <Specimen
+              sample={sample}
+              revealed={isRevealed}
+              activeClueIndex={activeClueIndex}
+              onActiveClueChange={setActiveClueIndex}
+              instantUnderlines={Boolean(reduced)}
+            />
+          </article>
+        </TiltCard>
+      </motion.div>
 
-      {/* Action Area: Human / AI buttons OR Next Round button in the exact same slot */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD3] bg-[#FBF7F0]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:static sm:border-t-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      {/* Action Area (solid paper background on mobile, no glassmorphism) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E8DFD3] bg-[#FBF7F0] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:border-t-0 sm:bg-transparent sm:p-0">
         {!isRevealed ? (
           <div className="mx-auto grid max-w-[760px] grid-cols-2 gap-3 sm:gap-4">
             <motion.button
@@ -205,15 +193,19 @@ function RoundStage({
               whileTap={reduced ? undefined : { y: 2, scale: 0.985 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               onClick={() => onGuess('human')}
-              className={`flex min-h-[64px] cursor-pointer items-center justify-between rounded-[12px] border border-[#3E6254] border-b-4 border-b-[#274036] bg-[#3E6254] px-4 py-3 text-[1.125rem] font-bold text-[#FBF7F0] transition-colors hover:bg-[#345447] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:border-b-2 sm:px-6 sm:text-[1.25rem] ${
-                guess === 'human' ? 'translate-y-0.5 border-b-2' : ''
+              className={`flex min-h-[64px] cursor-pointer items-center justify-between rounded-[12px] border border-[#3E6254] border-b-4 border-b-[#274036] bg-[#3E6254] px-4 py-3 text-[1.125rem] font-bold text-[#FBF7F0] transition-[transform,background-color,border-bottom-width] hover:bg-[#345447] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:translate-y-0.5 active:border-b-2 sm:px-6 sm:text-[1.25rem] ${
+                humanPressed ? 'translate-y-[3px] border-b-2 bg-[#345447]' : ''
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Pen size={20} strokeWidth={1.5} aria-hidden="true" />
                 <span>Human</span>
               </span>
-              <kbd className="key-hint rounded-[6px] border border-[#FBF7F0]/35 bg-[#274036]/60 px-2 py-0.5 text-sm font-medium text-[#FBF7F0]">
+              <kbd
+                className={`key-hint rounded-[6px] border border-[#FBF7F0]/35 border-b-2 border-b-[#192A23] bg-[#274036]/75 px-2 py-0.5 text-sm font-medium text-[#FBF7F0] transition-transform ${
+                  humanPressed ? 'translate-y-[1.5px] border-b' : ''
+                }`}
+              >
                 H
               </kbd>
             </motion.button>
@@ -224,15 +216,19 @@ function RoundStage({
               whileTap={reduced ? undefined : { y: 2, scale: 0.985 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               onClick={() => onGuess('ai')}
-              className={`flex min-h-[64px] cursor-pointer items-center justify-between rounded-[12px] border border-[#9E4226] border-b-4 border-b-[#6F2B17] bg-[#9E4226] px-4 py-3 text-[1.125rem] font-bold text-[#FBF7F0] transition-colors hover:bg-[#8A371E] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:border-b-2 sm:px-6 sm:text-[1.25rem] ${
-                guess === 'ai' ? 'translate-y-0.5 border-b-2' : ''
+              className={`flex min-h-[64px] cursor-pointer items-center justify-between rounded-[12px] border border-[#9E4226] border-b-4 border-b-[#6F2B17] bg-[#9E4226] px-4 py-3 text-[1.125rem] font-bold text-[#FBF7F0] transition-[transform,background-color,border-bottom-width] hover:bg-[#8A371E] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:translate-y-0.5 active:border-b-2 sm:px-6 sm:text-[1.25rem] ${
+                aiPressed ? 'translate-y-[3px] border-b-2 bg-[#8A371E]' : ''
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Cpu size={20} strokeWidth={1.5} aria-hidden="true" />
                 <span>AI</span>
               </span>
-              <kbd className="key-hint rounded-[6px] border border-[#FBF7F0]/35 bg-[#6F2B17]/60 px-2 py-0.5 text-sm font-medium text-[#FBF7F0]">
+              <kbd
+                className={`key-hint rounded-[6px] border border-[#FBF7F0]/35 border-b-2 border-b-[#4F1D0E] bg-[#6F2B17]/75 px-2 py-0.5 text-sm font-medium text-[#FBF7F0] transition-transform ${
+                  aiPressed ? 'translate-y-[1.5px] border-b' : ''
+                }`}
+              >
                 A
               </kbd>
             </motion.button>
@@ -245,13 +241,13 @@ function RoundStage({
               whileTap={reduced ? undefined : { y: 2, scale: 0.99 }}
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               onClick={onNext}
-              className="flex min-h-[64px] w-full cursor-pointer items-center justify-between rounded-[12px] border border-[#231A16] border-b-4 border-b-[#0D0907] bg-[#231A16] px-6 py-3 text-[1.125rem] font-bold text-[#FBF7F0] transition-colors hover:bg-[#332721] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:border-b-2 sm:text-[1.25rem]"
+              className="flex min-h-[64px] w-full cursor-pointer items-center justify-between rounded-[12px] border border-[#231A16] border-b-4 border-b-[#0D0907] bg-[#231A16] px-6 py-3 text-[1.125rem] font-bold text-[#FBF7F0] transition-colors hover:bg-[#332721] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:translate-y-0.5 active:border-b-2 sm:text-[1.25rem]"
             >
               <span className="flex items-center gap-2">
                 <span>{isLastRound ? 'See Results' : 'Next Round'}</span>
                 <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
               </span>
-              <kbd className="key-hint rounded-[6px] border border-[#FBF7F0]/30 px-2.5 py-0.5 text-sm font-medium text-[#FBF7F0]/90">
+              <kbd className="key-hint rounded-[6px] border border-[#FBF7F0]/30 border-b-2 border-b-[#0D0907] px-2.5 py-0.5 text-sm font-medium text-[#FBF7F0]/90">
                 Enter
               </kbd>
             </motion.button>
@@ -259,7 +255,7 @@ function RoundStage({
         )}
       </div>
 
-      {/* Clue chips + Explanation + Origin (slides in below the action slot so nothing above moves) */}
+      {/* Clue chips + Explanation + Origin */}
       {isRevealed && (
         <motion.div
           initial={reduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
@@ -323,6 +319,7 @@ export function Round({
   totalRounds,
   guess,
   isLocked,
+  isSuspense,
   isRevealed,
   isLastRound,
   records,
@@ -338,7 +335,7 @@ export function Round({
 
   return (
     <section className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-5 pt-3.5 pb-5 sm:px-8 sm:pt-4">
-      {/* Top Bar: Round X of 10, 10 progress dots, rolling Score, Streak pill */}
+      {/* Top Bar */}
       <header className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFD3] pb-3">
         <div className="flex items-center gap-3.5">
           <span className="text-sm font-semibold text-[#231A16] tabular-nums">
@@ -390,24 +387,27 @@ export function Round({
         </div>
       </header>
 
-      <AnimatePresence mode="wait">
-        <RoundStage
-          key={sample.id}
-          sample={sample}
-          roundIndex={roundIndex}
-          totalRounds={totalRounds}
-          guess={guess}
-          isLocked={isLocked}
-          isRevealed={isRevealed}
-          isLastRound={isLastRound}
-          isCorrect={isCorrect}
-          reduced={prefersReducedMotion}
-          sampleRef={sampleRef}
-          nextButtonRef={nextButtonRef}
-          onGuess={onGuess}
-          onNext={onNext}
-        />
-      </AnimatePresence>
+      <div style={{ perspective: '1100px' }}>
+        <AnimatePresence mode="wait">
+          <RoundStage
+            key={sample.id}
+            sample={sample}
+            roundIndex={roundIndex}
+            totalRounds={totalRounds}
+            guess={guess}
+            isLocked={isLocked}
+            isSuspense={isSuspense}
+            isRevealed={isRevealed}
+            isLastRound={isLastRound}
+            isCorrect={isCorrect}
+            reduced={prefersReducedMotion}
+            sampleRef={sampleRef}
+            nextButtonRef={nextButtonRef}
+            onGuess={onGuess}
+            onNext={onNext}
+          />
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

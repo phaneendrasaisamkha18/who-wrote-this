@@ -2,6 +2,9 @@ node_modules/
 dist/
 dist-ssr/
 .vercel/
+.agent/
+.agents/
+screenshots/
 *.local
 .DS_Store
 .env

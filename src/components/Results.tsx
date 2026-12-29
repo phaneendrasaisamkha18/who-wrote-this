@@ -3,6 +3,7 @@ import NumberFlow from '@number-flow/react';
 import { Check, Copy, Flame, RotateCcw, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { FORMAT_LABELS, Specimen } from '@/components/Specimen';
+import { TiltCard } from '@/components/TiltCard';
 import {
   Accordion,
   AccordionContent,
@@ -11,6 +12,8 @@ import {
 } from '@/components/ui/accordion';
 import { buildCopyText } from '@/hooks/useGame';
 import type { GameStats, RoundRecord } from '@/types';
+
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 type ResultsProps = {
   stats: GameStats;
@@ -72,12 +75,20 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
 
   return (
     <section className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-6 px-5 py-7 sm:px-8 sm:py-9">
-      {/* Score Hero Card */}
-      <div className="card-tactile px-6 py-6 sm:px-8 sm:py-7">
+      {/* Embossed Score Ticket wrapped in TiltCard ±5deg */}
+      <TiltCard maxTilt={5} className="paper-cardstock px-6 py-6 sm:px-8 sm:py-7">
+        <div className="paper-bevel -mx-6 -mt-6 mb-5 flex items-center justify-between border-b border-dashed border-[#E8DFD3] bg-[#F2EAE0]/55 px-6 py-3 text-sm font-medium text-[#6B5B53] sm:-mx-8 sm:-mt-7 sm:px-8">
+          <span>Session ticket</span>
+          <span className="tabular-nums">{stats.total} specimens evaluated</span>
+        </div>
+
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E8DFD3] pb-5">
           <div>
             <p className="text-sm font-medium text-[#6B5B53]">Final score</p>
-            <div className="font-serif-display mt-1 flex items-baseline gap-1 text-[3.5rem] leading-none text-[#231A16] tabular-nums sm:text-[4.5rem]">
+            <div
+              className="font-serif-display mt-1 flex items-baseline gap-1 text-[3.5rem] leading-none text-[#231A16] tabular-nums sm:text-[4.5rem]"
+              style={{ textShadow: '0 1px 0 rgba(255, 252, 247, 0.9)' }}
+            >
               <NumberFlow value={displayScore} respectMotionPreference />
               <span className="text-[#6B5B53]">/{stats.total}</span>
             </div>
@@ -114,7 +125,7 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                 {stats.humanCorrect}/{stats.humanTotal}
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8DFD3]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8DFD3] shadow-[inset_0_1px_2px_rgba(35,26,22,0.08)]">
               <div
                 className="h-full rounded-full bg-[#3E6254] transition-[width] duration-500 ease-out"
                 style={{ width: `${humanPct}%` }}
@@ -129,7 +140,7 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                 {stats.aiCorrect}/{stats.aiTotal}
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8DFD3]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8DFD3] shadow-[inset_0_1px_2px_rgba(35,26,22,0.08)]">
               <div
                 className="h-full rounded-full bg-[#9E4226] transition-[width] duration-500 ease-out"
                 style={{ width: `${aiPct}%` }}
@@ -137,33 +148,43 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
             </div>
           </div>
         </div>
-      </div>
+      </TiltCard>
 
       {/* Bias Insight Card */}
-      <div className="rounded-[16px] border border-[#E8DFD3] bg-[#F2EAE0]/70 px-6 py-4">
+      <div className="paper-bevel rounded-[16px] border border-[#E8DFD3] bg-[#F2EAE0]/75 px-6 py-4">
         <p className="text-base font-bold text-[#231A16]">{stats.biasTitle}</p>
         <p className="mt-1 text-sm leading-relaxed text-[#6B5B53] sm:text-[0.9375rem]">
           {stats.biasLine}
         </p>
       </div>
 
-      {/* 10-Tile Round Strip */}
+      {/* 10-Tile Round Strip with staggered flip */}
       <div>
         <p className="mb-2.5 text-sm font-medium text-[#6B5B53]">
           Round by round (select a tile to review)
         </p>
-        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+        <div
+          className="grid grid-cols-5 gap-2 sm:grid-cols-10"
+          style={{ perspective: '900px' }}
+        >
           {records.map((rec, idx) => {
             const isHuman = rec.sample.source === 'human';
             const isSelected = openItem === rec.sample.id;
 
             return (
-              <button
+              <motion.button
                 key={rec.sample.id}
                 type="button"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, rotateX: -75 }}
+                animate={{ opacity: 1, rotateX: 0 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.34, delay: idx * 0.045, ease: EASE_EDITORIAL }
+                }
                 onClick={() => handleTileClick(rec.sample.id)}
                 aria-label={`Round ${idx + 1}: ${rec.isCorrect ? 'Correct' : 'Missed'}, written by ${isHuman ? 'human' : 'AI'}`}
-                className={`flex min-h-[58px] cursor-pointer flex-col items-center justify-between rounded-[12px] border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${
+                className={`paper-bevel flex min-h-[58px] cursor-pointer flex-col items-center justify-between rounded-[12px] border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${
                   isSelected
                     ? 'border-[#231A16] bg-[#FFFCF7] ring-2 ring-[#231A16]/20'
                     : 'border-[#E8DFD3] bg-[#FFFCF7] hover:border-[#6B5B53]'
@@ -190,7 +211,7 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                     }`}
                   />
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -235,8 +256,8 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
         </div>
       )}
 
-      {/* Expandable Review Log */}
-      <div className="card-tactile px-5 py-4 sm:px-7 sm:py-5">
+      {/* Expandable Review Log with soft lift on open */}
+      <div className="paper-cardstock px-5 py-4 sm:px-7 sm:py-5">
         <h3 className="font-serif-display mb-2 text-[1.65rem] text-[#231A16]">
           Review the samples
         </h3>
@@ -253,7 +274,11 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
               setActiveClueBySample((prev) => ({ ...prev, [rec.sample.id]: clueIdx }));
 
             return (
-              <AccordionItem key={rec.sample.id} value={rec.sample.id} className="border-[#E8DFD3]">
+              <AccordionItem
+                key={rec.sample.id}
+                value={rec.sample.id}
+                className="accordion-lift border-[#E8DFD3] transition-[transform,box-shadow,background-color] duration-200 data-[state=open]:my-1 data-[state=open]:-translate-y-0.5 data-[state=open]:rounded-[12px] data-[state=open]:bg-[#FFFCF7] data-[state=open]:px-3 data-[state=open]:shadow-[0_6px_18px_-8px_rgba(35,26,22,0.12)]"
+              >
                 <AccordionTrigger className="min-h-[54px] cursor-pointer items-center py-3.5 text-base hover:no-underline">
                   <div className="flex flex-1 items-center justify-between gap-3 pr-2">
                     <div className="flex items-center gap-3">

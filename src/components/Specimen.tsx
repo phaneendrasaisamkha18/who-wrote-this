@@ -150,6 +150,9 @@ export function Specimen({
     </>
   );
 
+  const commitLineCount =
+    sample.format === 'commit' ? Math.max(1, sample.text.split('\n').length) : 0;
+
   return (
     <div>
       {showFormatHeader && (
@@ -158,32 +161,40 @@ export function Specimen({
         </p>
       )}
 
+      {/* Email: mail slip with recessed From/To/Subject strip and bevelled hairline */}
       {sample.format === 'email' && (
         <div>
-          <div className="space-y-1 border-b border-[#E8DFD3] pb-3 text-sm">
-            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-              <span className="font-medium text-[#6B5B53]">From</span>
-              <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Sender'}</span>
-            </div>
-            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-              <span className="font-medium text-[#6B5B53]">To</span>
-              <span className="font-medium text-[#231A16]">All staff</span>
-            </div>
-            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-              <span className="font-medium text-[#6B5B53]">Subject</span>
-              <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'Subject'}</span>
+          <div className="rounded-[10px] bg-[#F2EAE0]/85 px-4 py-3 text-sm shadow-[inset_0_1px_2px_rgba(35,26,22,0.07)]">
+            <div className="space-y-1">
+              <div className="grid grid-cols-[4.5rem_1fr] gap-2">
+                <span className="font-medium text-[#6B5B53]">From</span>
+                <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Sender'}</span>
+              </div>
+              <div className="grid grid-cols-[4.5rem_1fr] gap-2">
+                <span className="font-medium text-[#6B5B53]">To</span>
+                <span className="font-medium text-[#231A16]">All staff</span>
+              </div>
+              <div className="grid grid-cols-[4.5rem_1fr] gap-2">
+                <span className="font-medium text-[#6B5B53]">Subject</span>
+                <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'Subject'}</span>
+              </div>
             </div>
           </div>
-          <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+          <div
+            aria-hidden="true"
+            className="mt-3 h-px bg-[#E8DFD3] shadow-[0_1px_0_rgba(255,252,247,0.95)]"
+          />
+          <p className="relative z-10 mt-3.5 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
             {renderedBody}
           </p>
         </div>
       )}
 
+      {/* Chat: matte phone-screen card, recessed chat area, softly sculpted bubble */}
       {sample.format === 'chat' && (
-        <div className="py-1">
-          <div className="max-w-xl rounded-2xl rounded-bl-[4px] bg-[#F2EAE0] px-5 py-4">
-            <p className="whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+        <div className="rounded-[12px] bg-[#F2EAE0]/85 px-4 py-4 shadow-[inset_0_1px_3px_rgba(35,26,22,0.08)]">
+          <div className="max-w-xl rounded-2xl rounded-bl-[4px] bg-[#FFFCF7] px-4.5 py-3.5 shadow-[0_1px_2px_rgba(35,26,22,0.07),0_4px_12px_-6px_rgba(35,26,22,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]">
+            <p className="relative z-10 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
               {renderedBody}
             </p>
           </div>
@@ -191,45 +202,76 @@ export function Specimen({
         </div>
       )}
 
+      {/* Commit: printed proof card, dark espresso header, faint line-number gutter */}
       {sample.format === 'commit' && (
-        <div className="border-l-[3px] border-[#231A16]/30 bg-[#F2EAE0]/65 px-5 py-4">
-          <p className="font-mono-commit mb-2.5 border-b border-[#E8DFD3] pb-2 text-sm font-medium text-[#6B5B53]">
-            main · 2 files changed
-          </p>
-          <pre className="font-mono-commit whitespace-pre-wrap break-words text-[1rem] leading-[1.65] text-[#231A16]">
-            {renderedBody}
-          </pre>
+        <div className="overflow-hidden rounded-[10px] bg-[#F2EAE0]/70">
+          <div className="bg-[#231A16] px-4 py-2 text-sm font-medium text-[#FBF7F0]">
+            <span className="font-mono-commit">main · 2 files changed</span>
+          </div>
+          <div className="flex gap-3 px-4 py-3.5">
+            <div
+              aria-hidden="true"
+              className="font-mono-commit select-none border-r border-[#E8DFD3] pr-3 text-right text-[1rem] leading-[1.65] text-[#6B5B53]/70 tabular-nums"
+            >
+              {Array.from({ length: commitLineCount }, (_, idx) => (
+                <div key={idx}>{String(idx + 1).padStart(2, '0')}</div>
+              ))}
+            </div>
+            <pre className="font-mono-commit relative z-10 min-w-0 flex-1 whitespace-pre-wrap break-words text-[1rem] leading-[1.65] text-[#231A16]">
+              {renderedBody}
+            </pre>
+          </div>
         </div>
       )}
 
+      {/* Literary: thick book page with a left spine shadow */}
       {sample.format === 'literary' && (
-        <blockquote className="border-l-2 border-[#E8DFD3] py-1 pl-5 sm:pl-6">
-          <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.52] text-[#231A16] sm:text-[1.6875rem]">
-            {renderedBody}
-          </p>
-        </blockquote>
+        <div className="relative overflow-hidden rounded-[8px] py-2">
+          <div aria-hidden="true" className="book-gutter pointer-events-none absolute inset-0 z-0" />
+          <blockquote className="relative z-10 pl-6 sm:pl-8">
+            <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.52] text-[#231A16] sm:text-[1.6875rem]">
+              {renderedBody}
+            </p>
+          </blockquote>
+        </div>
       )}
 
+      {/* Letter: cotton rag, ruled lines on baseline, margin line, soft tri-fold crease */}
       {sample.format === 'letter' && (
         <div
-          className="border-l-2 border-[#C25E3E]/25 pl-5 sm:pl-6"
+          className="relative overflow-hidden rounded-[8px] bg-[#FFFCF7]"
           style={{
-            boxShadow: 'inset 3px 0 0 rgba(232, 223, 211, 0.45)',
             backgroundImage:
-              'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), rgba(232, 223, 211, 0.7) calc(1.7em - 1px), rgba(232, 223, 211, 0.7) 1.7em)',
+              'radial-gradient(circle at 18% 15%, rgba(242, 234, 224, 0.35), transparent 60%)',
           }}
         >
-          <p className="font-serif-display whitespace-pre-line text-[1.375rem] leading-[1.7] text-[#231A16] sm:text-[1.55rem]">
-            {renderedBody}
-          </p>
+          <div
+            aria-hidden="true"
+            className="paper-crease pointer-events-none absolute inset-0 z-0"
+          />
+          <div
+            className="relative z-10 border-l-2 border-[#C25E3E]/25 pl-5 sm:pl-6"
+            style={{
+              boxShadow: 'inset 3px 0 0 rgba(232, 223, 211, 0.45)',
+              backgroundImage:
+                'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), rgba(232, 223, 211, 0.72) calc(1.7em - 1px), rgba(232, 223, 211, 0.72) 1.7em)',
+            }}
+          >
+            <p className="font-serif-display whitespace-pre-line text-[1.375rem] leading-[1.7] text-[#231A16] sm:text-[1.55rem]">
+              {renderedBody}
+            </p>
+          </div>
         </div>
       )}
 
+      {/* Review: newsprint-tinted catalog tear sheet with double rules */}
       {sample.format === 'review' && (
-        <div>
-          <p className="whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+        <div className="rounded-[8px] bg-[#F5EFE6]/85 px-4 py-3.5">
+          <div aria-hidden="true" className="editorial-double-rule mb-3" />
+          <p className="relative z-10 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
             {renderedBody}
           </p>
+          <div aria-hidden="true" className="editorial-double-rule mt-3" />
         </div>
       )}
     </div>

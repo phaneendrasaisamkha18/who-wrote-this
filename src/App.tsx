@@ -1,51 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
 import { Cover } from '@/components/Cover';
 import { Results } from '@/components/Results';
 import { Round } from '@/components/Round';
 import { useGame } from '@/hooks/useGame';
 
-function PaperGrain() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 h-full w-full opacity-[0.032]"
-    >
-      <filter id="editorial-paper-grain">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.8"
-          numOctaves="3"
-          stitchTiles="stitch"
-        />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#editorial-paper-grain)" />
-    </svg>
-  );
-}
-
-function AmbientWarmGlow({ reduced }: { reduced: boolean | null }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-    >
-      <div
-        className={`absolute -top-28 left-1/2 h-[540px] w-[680px] -translate-x-1/2 rounded-full opacity-60 ${
-          reduced ? '' : 'ambient-glow'
-        }`}
-        style={{
-          background:
-            'radial-gradient(circle, rgba(194, 94, 62, 0.08) 0%, rgba(242, 234, 224, 0.35) 45%, rgba(251, 247, 240, 0) 74%)',
-        }}
-      />
-    </div>
-  );
-}
-
 export function App() {
   const game = useGame();
-  const prefersReducedMotion = useReducedMotion();
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   useEffect(() => {
@@ -62,13 +22,12 @@ export function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#FBF7F0] text-[#231A16]">
-      <AmbientWarmGlow reduced={prefersReducedMotion} />
-      <PaperGrain />
+      <div aria-hidden="true" className="desk-surface-layer" />
 
       {(game.screen === 'round' || game.screen === 'results') && (
         <nav
           aria-label="Game navigation"
-          className="relative border-b border-[#E8DFD3] bg-[#FBF7F0]/90 backdrop-blur-xs"
+          className="relative border-b border-[#E8DFD3] bg-[#FBF7F0]"
         >
           <div className="mx-auto flex min-h-[52px] w-full max-w-[760px] flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
             <button
@@ -153,7 +112,7 @@ export function App() {
 
       {game.screen !== 'cover' && (
         <footer
-          className={`relative border-t border-[#E8DFD3] px-5 py-3.5 text-center text-sm text-[#6B5B53] ${
+          className={`relative border-t border-[#E8DFD3] bg-[#FBF7F0] px-5 py-3.5 text-center text-sm text-[#6B5B53] ${
             game.screen === 'round' ? 'pb-28 sm:pb-3.5' : ''
           }`}
         >
