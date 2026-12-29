@@ -92,8 +92,8 @@ export function Specimen({
 
   const isHuman = sample.source === 'human';
   const underlineGradient = isHuman
-    ? 'linear-gradient(to right, #3E6254, #3E6254)'
-    : 'repeating-linear-gradient(to right, #9E4226 0 6px, transparent 6px 10px)';
+    ? 'linear-gradient(to right, var(--accent-human), var(--accent-human))'
+    : 'repeating-linear-gradient(to right, var(--accent-ai) 0 6px, transparent 6px 10px)';
 
   const renderedBody = (
     <>
@@ -102,14 +102,14 @@ export function Specimen({
           return <span key={i}>{seg.value}</span>;
         }
         const isActive = activeClueIndex === seg.index;
-        const bgWash = isHuman
+        const bgTint = isHuman
           ? isActive
-            ? 'bg-[#3E6254]/22'
-            : 'bg-[#EBF2EE]'
+            ? 'rgba(123, 174, 149, 0.25)'
+            : 'var(--accent-human-tint)'
           : isActive
-            ? 'bg-[#9E4226]/20'
-            : 'bg-[#FAEEE9]';
-        const supColor = isHuman ? 'text-[#3E6254]' : 'text-[#9E4226]';
+            ? 'rgba(220, 126, 95, 0.25)'
+            : 'var(--accent-ai-tint)';
+        const supColor = isHuman ? 'text-[var(--accent-human)]' : 'text-[var(--accent-ai)]';
 
         return (
           <span
@@ -130,8 +130,9 @@ export function Specimen({
                 onActiveClueChange?.(isActive ? null : seg.index);
               }
             }}
-            className={`clue-underline inline cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${bgWash}`}
+            className="clue-underline inline cursor-pointer rounded-[2px] text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brass)]"
             style={{
+              backgroundColor: bgTint,
               backgroundImage: underlineGradient,
               backgroundSize: drawn ? '100% 2px' : '0% 2px',
               transitionDelay: instantUnderlines ? '0ms' : `${(seg.index - 1) * 200}ms`,
@@ -156,119 +157,110 @@ export function Specimen({
   return (
     <div>
       {showFormatHeader && (
-        <p className="mb-2.5 text-sm font-medium text-[#6B5B53]">
+        <p className="mb-2.5 text-sm font-medium text-[var(--ink-secondary)]">
           {FORMAT_LABELS[sample.format]}
         </p>
       )}
 
-      {/* Email: mail slip with recessed From/To/Subject strip and bevelled hairline */}
+      {/* Email: recessed header strip + crisp bevel hairline over matte bond body */}
       {sample.format === 'email' && (
         <div>
-          <div className="rounded-[10px] bg-[#F2EAE0]/85 px-4 py-3 text-sm shadow-[inset_0_1px_2px_rgba(35,26,22,0.07)]">
+          <div className="paper-bevel rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-recessed)] px-4 py-3 text-sm">
             <div className="space-y-1">
               <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-                <span className="font-medium text-[#6B5B53]">From</span>
-                <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Sender'}</span>
+                <span className="font-medium text-[var(--ink-secondary)]">From</span>
+                <span className="font-medium text-[var(--ink-primary)]">{sample.meta?.from ?? 'Sender'}</span>
               </div>
               <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-                <span className="font-medium text-[#6B5B53]">To</span>
-                <span className="font-medium text-[#231A16]">All staff</span>
+                <span className="font-medium text-[var(--ink-secondary)]">To</span>
+                <span className="font-medium text-[var(--ink-primary)]">All staff</span>
               </div>
               <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-                <span className="font-medium text-[#6B5B53]">Subject</span>
-                <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'Subject'}</span>
+                <span className="font-medium text-[var(--ink-secondary)]">Subject</span>
+                <span className="font-medium text-[var(--ink-primary)]">{sample.meta?.subject ?? 'Subject'}</span>
               </div>
             </div>
           </div>
           <div
             aria-hidden="true"
-            className="mt-3 h-px bg-[#E8DFD3] shadow-[0_1px_0_rgba(255,252,247,0.95)]"
+            className="mt-3 h-px bg-[var(--border-hairline)] shadow-[0_1px_0_var(--border-highlight)]"
           />
-          <p className="relative z-10 mt-3.5 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+          <p className="relative z-10 mt-3.5 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[var(--ink-primary)]">
             {renderedBody}
           </p>
         </div>
       )}
 
-      {/* Chat: matte phone-screen card, recessed chat area, softly sculpted bubble */}
+      {/* Chat: dark matte phone-card inner well + softly sculpted message bubble */}
       {sample.format === 'chat' && (
-        <div className="rounded-[12px] bg-[#F2EAE0]/85 px-4 py-4 shadow-[inset_0_1px_3px_rgba(35,26,22,0.08)]">
-          <div className="max-w-xl rounded-2xl rounded-bl-[4px] bg-[#FFFCF7] px-4.5 py-3.5 shadow-[0_1px_2px_rgba(35,26,22,0.07),0_4px_12px_-6px_rgba(35,26,22,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]">
-            <p className="relative z-10 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+        <div className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--surface-recessed)] px-4 py-4 shadow-[inset_0_2px_6px_rgba(0,0,0,0.35)]">
+          <div className="max-w-xl rounded-2xl rounded-bl-[4px] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-4.5 py-3.5 shadow-[inset_0_1px_0_var(--border-highlight),0_4px_12px_-4px_rgba(0,0,0,0.45)]">
+            <p className="relative z-10 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[var(--ink-primary)]">
               {renderedBody}
             </p>
           </div>
-          <p className="mt-2 pl-1 text-sm text-[#6B5B53]">10:42 AM</p>
+          <p className="mt-2 pl-1 text-sm text-[var(--ink-secondary)]">10:42 AM</p>
         </div>
       )}
 
-      {/* Commit: printed proof card, dark espresso header, faint line-number gutter */}
+      {/* Commit: recessed dark-ink monospace header + subtle line-number gutter */}
       {sample.format === 'commit' && (
-        <div className="overflow-hidden rounded-[10px] bg-[#F2EAE0]/70">
-          <div className="bg-[#231A16] px-4 py-2 text-sm font-medium text-[#FBF7F0]">
+        <div className="overflow-hidden rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-recessed)]">
+          <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-4 py-2 text-sm font-medium text-[var(--ink-secondary)]">
             <span className="font-mono-commit">main · 2 files changed</span>
           </div>
           <div className="flex gap-3 px-4 py-3.5">
             <div
               aria-hidden="true"
-              className="font-mono-commit select-none border-r border-[#E8DFD3] pr-3 text-right text-[1rem] leading-[1.65] text-[#6B5B53]/70 tabular-nums"
+              className="font-mono-commit select-none border-r border-[var(--border-hairline)] pr-3 text-right text-[1rem] leading-[1.65] text-[var(--ink-muted)] tabular-nums"
             >
               {Array.from({ length: commitLineCount }, (_, idx) => (
                 <div key={idx}>{String(idx + 1).padStart(2, '0')}</div>
               ))}
             </div>
-            <pre className="font-mono-commit relative z-10 min-w-0 flex-1 whitespace-pre-wrap break-words text-[1rem] leading-[1.65] text-[#231A16]">
+            <pre className="font-mono-commit relative z-10 min-w-0 flex-1 whitespace-pre-wrap break-words text-[1rem] leading-[1.65] text-[var(--ink-primary)]">
               {renderedBody}
             </pre>
           </div>
         </div>
       )}
 
-      {/* Literary: thick book page with a left spine shadow */}
+      {/* Literary: heavy dark hardcover book page with curved spine-gutter shadow */}
       {sample.format === 'literary' && (
-        <div className="relative overflow-hidden rounded-[8px] py-2">
+        <div className="relative overflow-hidden rounded-[8px] bg-[var(--surface-recessed)]/50 py-2.5">
           <div aria-hidden="true" className="book-gutter pointer-events-none absolute inset-0 z-0" />
-          <blockquote className="relative z-10 pl-6 sm:pl-8">
-            <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.52] text-[#231A16] sm:text-[1.6875rem]">
+          <blockquote className="relative z-10 pr-4 pl-6 sm:pl-8">
+            <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.52] text-[var(--ink-primary)] sm:text-[1.6875rem]">
               {renderedBody}
             </p>
           </blockquote>
         </div>
       )}
 
-      {/* Letter: cotton rag, ruled lines on baseline, margin line, soft tri-fold crease */}
+      {/* Letter: dark cotton stationery, ruled lines, left margin rule, tri-fold crease */}
       {sample.format === 'letter' && (
-        <div
-          className="relative overflow-hidden rounded-[8px] bg-[#FFFCF7]"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 18% 15%, rgba(242, 234, 224, 0.35), transparent 60%)',
-          }}
-        >
+        <div className="relative overflow-hidden rounded-[8px] bg-[var(--surface-card)]">
+          <div aria-hidden="true" className="paper-crease pointer-events-none absolute inset-0 z-0" />
           <div
-            aria-hidden="true"
-            className="paper-crease pointer-events-none absolute inset-0 z-0"
-          />
-          <div
-            className="relative z-10 border-l-2 border-[#C25E3E]/25 pl-5 sm:pl-6"
+            className="relative z-10 border-l-2 pl-5 sm:pl-6"
             style={{
-              boxShadow: 'inset 3px 0 0 rgba(232, 223, 211, 0.45)',
+              borderColor: 'color-mix(in srgb, var(--accent-ai) 38%, transparent)',
               backgroundImage:
-                'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), rgba(232, 223, 211, 0.72) calc(1.7em - 1px), rgba(232, 223, 211, 0.72) 1.7em)',
+                'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), rgba(242, 236, 226, 0.06) calc(1.7em - 1px), rgba(242, 236, 226, 0.06) 1.7em)',
             }}
           >
-            <p className="font-serif-display whitespace-pre-line text-[1.375rem] leading-[1.7] text-[#231A16] sm:text-[1.55rem]">
+            <p className="font-serif-display whitespace-pre-line text-[1.375rem] leading-[1.7] text-[var(--ink-primary)] sm:text-[1.55rem]">
               {renderedBody}
             </p>
           </div>
         </div>
       )}
 
-      {/* Review: newsprint-tinted catalog tear sheet with double rules */}
+      {/* Review: dark catalog tear-sheet with faint double-rule embossing */}
       {sample.format === 'review' && (
-        <div className="rounded-[8px] bg-[#F5EFE6]/85 px-4 py-3.5">
+        <div className="rounded-[8px] bg-[var(--surface-recessed)]/70 px-4 py-3.5">
           <div aria-hidden="true" className="editorial-double-rule mb-3" />
-          <p className="relative z-10 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+          <p className="relative z-10 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[var(--ink-primary)]">
             {renderedBody}
           </p>
           <div aria-hidden="true" className="editorial-double-rule mt-3" />

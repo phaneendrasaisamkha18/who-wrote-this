@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { SAMPLES } from '@/data/samples';
-import type { GameStats, RoundRecord, Sample, Screen, Source } from '@/types';
+import type { Confidence, GameStats, RoundRecord, Sample, Screen, Source } from '@/types';
 
 const BEST_SCORE_KEY = 'who-wrote-this:best-score';
 const SUSPENSE_BEAT_MS = 250;
@@ -64,6 +64,10 @@ export function computeStats(records: RoundRecord[], bestStreak: number): GameSt
   let aiCorrect = 0;
   let aiTotal = 0;
   let aiGuesses = 0;
+  let certainCorrect = 0;
+  let certainTotal = 0;
+  let hunchCorrect = 0;
+  let hunchTotal = 0;
 
   for (const r of records) {
     if (r.isCorrect) score += 1;
@@ -74,6 +78,13 @@ export function computeStats(records: RoundRecord[], bestStreak: number): GameSt
     } else {
       aiTotal += 1;
       if (r.isCorrect) aiCorrect += 1;
+    }
+    if (r.confidence === 'certain') {
+      certainTotal += 1;
+      if (r.isCorrect) certainCorrect += 1;
+    } else if (r.confidence === 'hunch') {
+      hunchTotal += 1;
+      if (r.isCorrect) hunchCorrect += 1;
     }
   }
 
@@ -109,6 +120,13 @@ export function computeStats(records: RoundRecord[], bestStreak: number): GameSt
     biasTitle,
     biasLine,
     bestStreak,
+    confidenceSummary: {
+      used: certainTotal > 0 || hunchTotal > 0,
+      certainCorrect,
+      certainTotal,
+      hunchCorrect,
+      hunchTotal,
+    },
   };
 }
 
@@ -129,6 +147,7 @@ export function useGame() {
   const [deck, setDeck] = useState<Sample[]>(() => shuffleSamples(SAMPLES));
   const [roundIndex, setRoundIndex] = useState(0);
   const [currentGuess, setCurrentGuess] = useState<Source | null>(null);
+  const [currentConfidence, setCurrentConfidence] = useState<Confidence | null>(null);
   const [isSuspense, setIsSuspense] = useState(false);
   const [canAdvance, setCanAdvance] = useState(false);
   const [records, setRecords] = useState<RoundRecord[]>([]);
@@ -179,6 +198,7 @@ export function useGame() {
     setDeck(shuffleSamples(SAMPLES));
     setRoundIndex(0);
     setCurrentGuess(null);
+    setCurrentConfidence(null);
     setIsSuspense(false);
     setCanAdvance(false);
     canAdvanceRef.current = false;
@@ -192,6 +212,7 @@ export function useGame() {
     clearTimers();
     setRoundIndex(0);
     setCurrentGuess(null);
+    setCurrentConfidence(null);
     setIsSuspense(false);
     setCanAdvance(false);
     canAdvanceRef.current = false;
@@ -201,6 +222,14 @@ export function useGame() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [clearTimers]);
 
+  const toggleConfidence = useCallback(
+    (level: Confidence) => {
+      if (screen !== 'round' || currentGuess !== null) return;
+      setCurrentConfidence((prev) => (prev === level ? null : level));
+    },
+    [screen, currentGuess],
+  );
+
   const submitGuess = useCallback(
     (choice: Source) => {
       if (screen !== 'round' || currentGuess !== null || !currentSample) return;
@@ -208,7 +237,15 @@ export function useGame() {
 
       const isCorrect = choice === currentSample.source;
       setCurrentGuess(choice);
-      const nextRecords = [...records, { sample: currentSample, guess: choice, isCorrect }];
+      const nextRecords = [
+        ...records,
+        {
+          sample: currentSample,
+          guess: choice,
+          isCorrect,
+          confidence: currentConfidence,
+        },
+      ];
       setRecords(nextRecords);
 
       if (isCorrect) {
@@ -239,7 +276,15 @@ export function useGame() {
         lockTimerRef.current = null;
       }, NEXT_LOCK_MS);
     },
-    [screen, currentGuess, currentSample, records, clearTimers, prefersReducedMotion],
+    [
+      screen,
+      currentGuess,
+      currentSample,
+      currentConfidence,
+      records,
+      clearTimers,
+      prefersReducedMotion,
+    ],
   );
 
   const next = useCallback(() => {
@@ -260,6 +305,7 @@ export function useGame() {
 
     setRoundIndex((i) => i + 1);
     setCurrentGuess(null);
+    setCurrentConfidence(null);
     setIsSuspense(false);
     setCanAdvance(false);
     canAdvanceRef.current = false;
@@ -322,6 +368,7 @@ export function useGame() {
     totalRounds: deck.length,
     currentSample,
     currentGuess,
+    currentConfidence,
     isLocked,
     isSuspense,
     isRevealed,
@@ -337,6 +384,7 @@ export function useGame() {
     nextButtonRef,
     start,
     goHome,
+    toggleConfidence,
     submitGuess,
     next,
   };

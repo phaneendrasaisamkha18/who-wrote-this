@@ -49,36 +49,38 @@ Clues point to patterns worth noticing; they are hints, not definitive proof of 
 
 ## Features
 
-- **Magazine-Feature Landing Page (`Cover.tsx`)**: Sticky editorial header (`Rewind 2K26`), `52/48` hero with a fanned 3-card specimen stack that straightens via spring physics on hover, a one-time animated clue preview (`Jean Webster, Daddy-Long-Legs, 1912` with a **Hide clue** / **Show clue** toggle), a six-format showcase grid, and a three-step **How it works** band.
+- **Magazine-Feature Landing Page (`Cover.tsx`)**: Sticky editorial header (`Rewind 2K26` and a 3-swatch dark theme switcher for **Obsidian**, **Slate**, and **Study**), `52/48` hero with a single crisp Letter card (`Jean Webster, Daddy-Long-Legs, 1912`) featuring a one-time animated clue preview and a **Hide clue** / **Show clue** toggle, a six-format showcase grid, and a three-step **How it works** band.
 - **Bidirectional Substring Clue Linking (`Specimen.tsx`, `Round.tsx`)**: Every clue quote is validated at dev time in `src/data/samples.ts` to be an exact substring of its sample text. After each guess, numbered underlines draw across the exact text (`box-decoration-break: slice`), linked both ways via hover, focus, or tap with the clue chips below.
 - **Live Momentum & Safe Exit (`useGame.ts`, `App.tsx`)**: Top bar tracks `Round X of 10`, 10 source-colored progress dots, rolling score, and a popping streak pill powered by `@number-flow/react`. Clicking the `"Who Wrote This?"` wordmark on Results or before any guess returns straight to the cover; mid-game, it prompts inline (`"Leave this game? Progress will be lost."` with **Stay** and **Leave**).
-- **Results Breakdown (`Results.tsx`)**: Displays rolling score, accuracy percentage, best streak, tiered verdicts (`"A sharp eye"`, `"Good instincts, a few blind spots"`, `"The machines had you this time"`), `Human spotted` and `AI spotted` bars, a guess-lean insight (`skeptical`, `trusting`, or `balanced`), a clickable 10-tile round strip, an expandable `Accordion` review log reusing `Specimen`, **Copy Result** (with a selectable textarea fallback if clipboard access is blocked), and **Play Again** with a fresh reshuffle.
-- **Persistence & Clean Entry**: Best score persists in `localStorage` under `who-wrote-this:best-score` with safe read/write validation. Fresh page loads always open on the cover screen.
+- **Results Breakdown (`Results.tsx`)**: Displays rolling score, accuracy percentage, best streak, tiered verdicts (`"A sharp eye"`, `"Good instincts, a few blind spots"`, `"The machines had you this time"`), `Human spotted` and `AI spotted` bars, a guess-lean insight (`skeptical`, `trusting`, or `balanced`), optional confidence calibration (`Hunch` / `Certain`) when toggled during rounds, a clickable 10-tile round strip, an expandable `Accordion` review log reusing `Specimen`, **Copy Result** (with a selectable textarea fallback if clipboard access is blocked), and **Play Again** with a fresh reshuffle.
+- **Persistence & Clean Entry**: Best score persists in `localStorage` under `who-wrote-this:best-score`, and theme preference persists under `who-wrote-this:theme`. Fresh page loads always open on the cover screen.
 - **Accessibility & Offline Readiness**: Wrapped in `<MotionConfig reducedMotion="user">` alongside `useReducedMotion()` and `@media (prefers-reduced-motion: reduce)` CSS fallbacks, `aria-live="polite"` verdict announcements, automatic focus transfer to **Next Round** on reveal and to the specimen container on advance, and locally bundled `@fontsource` fonts with zero external CDN requests.
 
 ---
 
 ## Design System & Craft
 
-The interface follows a **Warm Editorial / Print Archive** direction (*The Pudding*, *NYT Interactive*, *Monocle*) — warm paper surfaces, tactile cards, crisp hairlines, and purposeful motion without neon gradients or template clutter. Color carries strict semantic meaning: **sage** and **terracotta** represent *only* who wrote a piece (Human vs. AI), while right or wrong outcomes are communicated strictly via check/cross icons and words.
+The interface follows a **Nocturne Editorial Archive** direction (*The Pudding*, *NYT Interactive*, *Monocle*) — warm darkroom surfaces, tactile dark cardstock, whisper-thin hairlines, and purposeful motion without neon gradients or template clutter. Color carries strict semantic meaning: **sage** and **terracotta** represent *only* who wrote a piece (Human vs. AI), while right or wrong outcomes are communicated strictly via check/cross icons and words.
 
 ### Color Tokens (`src/index.css`)
 
-| Token | Hex / Value | Role |
-| --- | --- | --- |
-| `--bg-paper` / `--background` | `#FBF7F0` | Warm paper page background |
-| `--bg-card` / `--card` | `#FFFCF7` | Tactile card surface |
-| `--surface-sand` / `--secondary` | `#F2EAE0` | Elevated sand band, chat bubble, commit block |
-| `--border-sand` / `--border` | `#E8DFD3` | Hairline dividers, card edges, progress tracks |
-| `--ink-espresso` / `--foreground` | `#231A16` | Primary ink, dark verdict bar, primary CTA fill |
-| `--ink-muted` / `--muted-foreground` | `#6B5B53` | Muted metadata and secondary copy |
-| `--human` | `#3E6254` | Human source accent, button, solid clue underline |
-| `--human-wash` | `#EBF2EE` | Human clue highlight tint |
-| `--ai` | `#9E4226` | AI source accent, button, dashed clue underline |
-| `--ai-wash` | `#FAEEE9` | AI clue highlight tint |
-| `--accent-terracotta` | `#C25E3E` | Large editorial accents, margin rule, radial glow |
+Default theme (`data-theme="obsidian"`), with optional **Slate** (`data-theme="slate"`) and **Study** (`data-theme="study"`) dark presets:
 
-Cards share `16px` (`1rem`) border radii, a `1px solid #E8DFD3` edge with an `inset 0 1px 0 rgba(255, 255, 255, 0.85)` top highlight, and a three-layer directional shadow (`0 1px 2px rgba(35,26,22,.06)`, `0 8px 20px -8px rgba(35,26,22,.10)`, `0 24px 48px -20px rgba(35,26,22,.14)`).
+| Token | Obsidian | Slate | Study | Role |
+| --- | --- | --- | --- | --- |
+| `--bg-desk` | `#11100F` | `#0E1116` | `#0E1311` | Darkroom desk background |
+| `--bg-lamp` | `#1F1B17` | `#19202B` | `#18221D` | Overhead radial desk-lamp pool |
+| `--surface-card` | `#191715` | `#151A22` | `#141B18` | Tactile cardstock surface |
+| `--surface-recessed` | `#131210` | `#10141B` | `#101613` | Recessed headers, chat tray, commit body |
+| `--surface-subtle` | `#221F1C` | `#1D2430` | `#1C2621` | Elevated verdict bar, bubbles, commit bar |
+| `--ink-primary` | `#F2ECE2` | `#EDF1F5` | `#EFF0E8` | Primary archival ivory ink |
+| `--ink-secondary` | `#B5AA9D` | `#9FAAB9` | `#A4AEA4` | Secondary labels and metadata |
+| `--ink-muted` | `#82786D` | `#788496` | `#788278` | Muted line numbers and subtle accents |
+| `--accent-human` | `#7BAE95` | `#6FB8A5` | `#8AC29F` | Human accent, solid clue underline, stamp |
+| `--accent-ai` | `#DC7E5F` | `#E28D6D` | `#DE8F67` | AI accent, dashed clue underline, stamp |
+| `--accent-brass` | `#C8A878` | `#C8A878` | `#C8A878` | Focus rings and active theme indicator |
+
+Cards share `16px` (`1rem`) border radii, whisper-thin `rgba(..., 0.10)` edges with an `inset 0 1px 0` top bevel highlight, stacked 1px offset paper layers, and a grounded dark drop shadow (`rgba(0, 0, 0, 0.55)`).
 
 ### Typography
 
@@ -122,10 +124,12 @@ All fonts are bundled locally via `@fontsource` so the app renders offline:
 │   │   ├── ui/
 │   │   │   ├── accordion.tsx     # Radix-based expandable review accordion
 │   │   │   └── animated-group.tsx# Staggered motion container helper
-│   │   ├── Cover.tsx             # Magazine landing page, fanned card stack, format showcase
-│   │   ├── Results.tsx           # Final score, accuracy bars, bias insight, review log
-│   │   ├── Round.tsx             # Top bar, verdict bar, rubber-ink stamp, action controls
-│   │   └── Specimen.tsx          # Format-authentic rendering & interactive clue underlines
+│   │   ├── Cover.tsx             # Magazine landing page, theme swatches, hero Letter card
+│   │   ├── Results.tsx           # Final score ticket, accuracy bars, calibration, review log
+│   │   ├── Round.tsx             # Top bar, confidence toggle, verdict bar, stamp, controls
+│   │   ├── Specimen.tsx          # Dark-mode format rendering & interactive clue underlines
+│   │   ├── ThemeSwitcher.tsx     # 3-preset matte dark theme switcher (Obsidian/Slate/Study)
+│   │   └── TiltCard.tsx          # Pointer-reactive CSS 3D cardstock tilt wrapper
 │   ├── data/
 │   │   └── samples.ts            # 10 curated samples, clue quotes, origins, and dev checks
 │   ├── hooks/

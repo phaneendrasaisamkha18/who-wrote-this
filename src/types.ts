@@ -23,10 +23,23 @@ export type Sample = {
 
 export type Screen = 'cover' | 'round' | 'results';
 
+export type Confidence = 'hunch' | 'certain';
+
+export type ThemeId = 'obsidian' | 'slate' | 'study';
+
 export type RoundRecord = {
   sample: Sample;
   guess: Source;
   isCorrect: boolean;
+  confidence: Confidence | null;
+};
+
+export type ConfidenceSummary = {
+  used: boolean;
+  certainCorrect: number;
+  certainTotal: number;
+  hunchCorrect: number;
+  hunchTotal: number;
 };
 
 export type GameStats = {
@@ -42,4 +55,5 @@ export type GameStats = {
   biasTitle: string;
   biasLine: string;
   bestStreak: number;
+  confidenceSummary: ConfidenceSummary;
 };

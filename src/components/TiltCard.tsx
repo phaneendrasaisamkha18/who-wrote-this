@@ -11,7 +11,7 @@ type TiltCardProps = {
 
 export function TiltCard({
   children,
-  maxTilt = 5,
+  maxTilt = 4,
   paused = false,
   className = '',
   style,
@@ -47,9 +47,8 @@ export function TiltCard({
   const rotateX = useTransform(smoothY, [-1, 1], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothX, [-1, 1], [-maxTilt, maxTilt]);
 
-  // Opposite-direction sheen & shadow movement via transform only
-  const sheenX = useTransform(smoothX, [-1, 1], [32, -32]);
-  const sheenY = useTransform(smoothY, [-1, 1], [24, -24]);
+  const sheenX = useTransform(smoothX, [-1, 1], [28, -28]);
+  const sheenY = useTransform(smoothY, [-1, 1], [22, -22]);
   const shadowX = useTransform(smoothX, [-1, 1], [10, -10]);
   const shadowY = useTransform(smoothY, [-1, 1], [8, -8]);
 
@@ -88,13 +87,13 @@ export function TiltCard({
       className="relative"
       style={activeTilt ? { perspective: '1100px' } : undefined}
     >
-      {/* Separate transform-driven shadow layer (never animates box-shadow) */}
+      {/* Separate transform-driven shadow layer */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 top-3 -bottom-2 rounded-[18px]"
+        className="pointer-events-none absolute inset-x-3 top-3 -bottom-3 rounded-[18px]"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 50%, rgba(35, 26, 22, 0.16) 0%, rgba(35, 26, 22, 0.05) 55%, transparent 78%)',
+            'radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 78%)',
           opacity: activeTilt ? 1 : 0,
           x: activeTilt ? shadowX : 0,
           y: activeTilt ? shadowY : 0,
@@ -114,9 +113,10 @@ export function TiltCard({
             : {}),
         }}
       >
-        <div className="relative z-10">{children}</div>
+        {/* Static paper grain strictly behind text */}
+        <div aria-hidden="true" className="paper-card-grain" />
 
-        {/* Opposite-moving paper sheen (strictly behind text) */}
+        {/* Opposite-moving paper sheen strictly behind text */}
         {enabled && (
           <motion.div
             aria-hidden="true"
@@ -128,6 +128,8 @@ export function TiltCard({
             }}
           />
         )}
+
+        <div className="relative z-10">{children}</div>
       </motion.div>
     </div>
   );

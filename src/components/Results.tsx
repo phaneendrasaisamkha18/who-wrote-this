@@ -72,47 +72,45 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
 
   const humanPct = stats.humanTotal > 0 ? (stats.humanCorrect / stats.humanTotal) * 100 : 0;
   const aiPct = stats.aiTotal > 0 ? (stats.aiCorrect / stats.aiTotal) * 100 : 0;
+  const { confidenceSummary } = stats;
 
   return (
     <section className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-6 px-5 py-7 sm:px-8 sm:py-9">
-      {/* Embossed Score Ticket wrapped in TiltCard ±5deg */}
-      <TiltCard maxTilt={5} className="paper-cardstock px-6 py-6 sm:px-8 sm:py-7">
-        <div className="paper-bevel -mx-6 -mt-6 mb-5 flex items-center justify-between border-b border-dashed border-[#E8DFD3] bg-[#F2EAE0]/55 px-6 py-3 text-sm font-medium text-[#6B5B53] sm:-mx-8 sm:-mt-7 sm:px-8">
+      {/* Embossed Dark Archival Ticket */}
+      <TiltCard maxTilt={4} className="paper-cardstock px-6 py-6 sm:px-8 sm:py-7">
+        <div className="paper-bevel -mx-6 -mt-6 mb-5 flex items-center justify-between border-b border-dashed border-[var(--border-hairline)] bg-[var(--surface-recessed)] px-6 py-3 text-sm font-medium text-[var(--ink-secondary)] sm:-mx-8 sm:-mt-7 sm:px-8">
           <span>Session ticket</span>
           <span className="tabular-nums">{stats.total} specimens evaluated</span>
         </div>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E8DFD3] pb-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
           <div>
-            <p className="text-sm font-medium text-[#6B5B53]">Final score</p>
-            <div
-              className="font-serif-display mt-1 flex items-baseline gap-1 text-[3.5rem] leading-none text-[#231A16] tabular-nums sm:text-[4.5rem]"
-              style={{ textShadow: '0 1px 0 rgba(255, 252, 247, 0.9)' }}
-            >
+            <p className="text-sm font-medium text-[var(--ink-secondary)]">Final score</p>
+            <div className="font-serif-display mt-1 flex items-baseline gap-1 text-[3.5rem] leading-none text-[var(--ink-primary)] tabular-nums sm:text-[4.5rem]">
               <NumberFlow value={displayScore} respectMotionPreference />
-              <span className="text-[#6B5B53]">/{stats.total}</span>
+              <span className="text-[var(--ink-secondary)]">/{stats.total}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <p className="text-sm font-medium text-[#6B5B53]">Accuracy</p>
-              <p className="font-serif-display mt-1 text-[2.25rem] leading-none text-[#231A16] tabular-nums sm:text-[2.75rem]">
+              <p className="text-sm font-medium text-[var(--ink-secondary)]">Accuracy</p>
+              <p className="font-serif-display mt-1 text-[2.25rem] leading-none text-[var(--ink-primary)] tabular-nums sm:text-[2.75rem]">
                 <NumberFlow value={displayAccuracy} suffix="%" respectMotionPreference />
               </p>
             </div>
-            <div className="h-10 w-px bg-[#E8DFD3]" aria-hidden="true" />
+            <div className="h-10 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
             <div className="text-right">
-              <p className="text-sm font-medium text-[#6B5B53]">Best streak</p>
-              <p className="font-serif-display mt-1 flex items-center justify-end gap-1.5 text-[2.25rem] leading-none text-[#231A16] tabular-nums sm:text-[2.75rem]">
-                <Flame size={20} strokeWidth={1.5} className="text-[#9E4226]" aria-hidden="true" />
+              <p className="text-sm font-medium text-[var(--ink-secondary)]">Best streak</p>
+              <p className="font-serif-display mt-1 flex items-center justify-end gap-1.5 text-[2.25rem] leading-none text-[var(--ink-primary)] tabular-nums sm:text-[2.75rem]">
+                <Flame size={20} strokeWidth={1.5} className="text-[var(--accent-ai)]" aria-hidden="true" />
                 <NumberFlow value={displayStreak} respectMotionPreference />
               </p>
             </div>
           </div>
         </div>
 
-        <h2 className="font-serif-display mt-5 text-[2rem] leading-tight text-[#231A16] sm:text-[2.5rem]">
+        <h2 className="font-serif-display mt-5 text-[2rem] leading-tight text-[var(--ink-primary)] sm:text-[2.5rem]">
           {stats.verdict}
         </h2>
 
@@ -120,14 +118,14 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-8">
           <div>
             <div className="mb-2 flex items-baseline justify-between text-sm">
-              <span className="font-medium text-[#231A16]">Human spotted</span>
-              <span className="font-bold text-[#3E6254] tabular-nums">
+              <span className="font-medium text-[var(--ink-primary)]">Human spotted</span>
+              <span className="font-bold text-[var(--accent-human)] tabular-nums">
                 {stats.humanCorrect}/{stats.humanTotal}
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8DFD3] shadow-[inset_0_1px_2px_rgba(35,26,22,0.08)]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-recessed)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]">
               <div
-                className="h-full rounded-full bg-[#3E6254] transition-[width] duration-500 ease-out"
+                className="h-full rounded-full bg-[var(--accent-human)] transition-[width] duration-500 ease-out"
                 style={{ width: `${humanPct}%` }}
               />
             </div>
@@ -135,14 +133,14 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
 
           <div>
             <div className="mb-2 flex items-baseline justify-between text-sm">
-              <span className="font-medium text-[#231A16]">AI spotted</span>
-              <span className="font-bold text-[#9E4226] tabular-nums">
+              <span className="font-medium text-[var(--ink-primary)]">AI spotted</span>
+              <span className="font-bold text-[var(--accent-ai)] tabular-nums">
                 {stats.aiCorrect}/{stats.aiTotal}
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8DFD3] shadow-[inset_0_1px_2px_rgba(35,26,22,0.08)]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-recessed)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]">
               <div
-                className="h-full rounded-full bg-[#9E4226] transition-[width] duration-500 ease-out"
+                className="h-full rounded-full bg-[var(--accent-ai)] transition-[width] duration-500 ease-out"
                 style={{ width: `${aiPct}%` }}
               />
             </div>
@@ -150,17 +148,43 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
         </div>
       </TiltCard>
 
-      {/* Bias Insight Card */}
-      <div className="paper-bevel rounded-[16px] border border-[#E8DFD3] bg-[#F2EAE0]/75 px-6 py-4">
-        <p className="text-base font-bold text-[#231A16]">{stats.biasTitle}</p>
-        <p className="mt-1 text-sm leading-relaxed text-[#6B5B53] sm:text-[0.9375rem]">
-          {stats.biasLine}
-        </p>
+      {/* Bias Insight + Optional Confidence Calibration */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div
+          className={`paper-bevel rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-6 py-4 ${
+            confidenceSummary.used ? '' : 'sm:col-span-2'
+          }`}
+        >
+          <p className="text-base font-bold text-[var(--ink-primary)]">{stats.biasTitle}</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[0.9375rem]">
+            {stats.biasLine}
+          </p>
+        </div>
+
+        {confidenceSummary.used && (
+          <div className="paper-bevel rounded-[16px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-6 py-4">
+            <p className="text-base font-bold text-[var(--ink-primary)]">
+              Confidence calibration
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--ink-secondary)] tabular-nums">
+              {confidenceSummary.certainTotal > 0 && (
+                <span>
+                  Certain: <strong className="text-[var(--ink-primary)]">{confidenceSummary.certainCorrect}/{confidenceSummary.certainTotal}</strong> right
+                </span>
+              )}
+              {confidenceSummary.hunchTotal > 0 && (
+                <span>
+                  Hunch: <strong className="text-[var(--ink-primary)]">{confidenceSummary.hunchCorrect}/{confidenceSummary.hunchTotal}</strong> right
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 10-Tile Round Strip with staggered flip */}
       <div>
-        <p className="mb-2.5 text-sm font-medium text-[#6B5B53]">
+        <p className="mb-2.5 text-sm font-medium text-[var(--ink-secondary)]">
           Round by round (select a tile to review)
         </p>
         <div
@@ -184,31 +208,32 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                 }
                 onClick={() => handleTileClick(rec.sample.id)}
                 aria-label={`Round ${idx + 1}: ${rec.isCorrect ? 'Correct' : 'Missed'}, written by ${isHuman ? 'human' : 'AI'}`}
-                className={`paper-bevel flex min-h-[58px] cursor-pointer flex-col items-center justify-between rounded-[12px] border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${
+                className={`paper-bevel flex min-h-[58px] cursor-pointer flex-col items-center justify-between rounded-[12px] border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brass)] ${
                   isSelected
-                    ? 'border-[#231A16] bg-[#FFFCF7] ring-2 ring-[#231A16]/20'
-                    : 'border-[#E8DFD3] bg-[#FFFCF7] hover:border-[#6B5B53]'
+                    ? 'border-[var(--accent-brass)] bg-[var(--surface-subtle)] ring-1 ring-[var(--accent-brass)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--surface-card)] hover:bg-[var(--surface-subtle)]'
                 }`}
               >
-                <span className="text-sm font-medium text-[#6B5B53] tabular-nums">
+                <span className="text-sm font-medium text-[var(--ink-secondary)] tabular-nums">
                   {idx + 1}
                 </span>
 
                 <div className="flex items-center gap-1.5">
                   {rec.isCorrect ? (
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#231A16] text-[#FBF7F0]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ink-primary)] text-[var(--bg-desk)]">
                       <Check size={12} strokeWidth={2.25} aria-hidden="true" />
                     </span>
                   ) : (
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#231A16] bg-transparent text-[#231A16]">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--ink-secondary)] bg-transparent text-[var(--ink-primary)]">
                       <X size={12} strokeWidth={2} aria-hidden="true" />
                     </span>
                   )}
                   <span
                     aria-hidden="true"
-                    className={`h-2 w-2 rounded-full ${
-                      isHuman ? 'bg-[#3E6254]' : 'bg-[#9E4226]'
-                    }`}
+                    style={{
+                      backgroundColor: isHuman ? 'var(--accent-human)' : 'var(--accent-ai)',
+                    }}
+                    className="h-2 w-2 rounded-full"
                   />
                 </div>
               </motion.button>
@@ -224,7 +249,7 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
           whileTap={prefersReducedMotion ? undefined : { y: 2, scale: 0.99 }}
           transition={{ type: 'spring', stiffness: 500, damping: 30 }}
           onClick={onPlayAgain}
-          className="flex min-h-[64px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-[12px] border border-[#231A16] border-b-4 border-b-[#0D0907] bg-[#231A16] px-7 py-3 text-[1.25rem] font-bold text-[#FBF7F0] transition-colors hover:bg-[#332721] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#231A16] active:border-b-2"
+          className="flex min-h-[64px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-[12px] border border-[var(--ink-primary)] border-b-4 border-b-[var(--ink-secondary)] bg-[var(--ink-primary)] px-7 py-3 text-[1.25rem] font-bold text-[var(--bg-desk)] transition-opacity hover:opacity-92 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent-brass)] active:border-b-2"
         >
           <RotateCcw size={20} strokeWidth={1.75} aria-hidden="true" />
           <span>Play Again</span>
@@ -234,7 +259,7 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
           type="button"
           whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
           onClick={handleCopy}
-          className="flex min-h-[64px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] border border-[#E8DFD3] border-b-4 border-b-[#D5C9B9] bg-[#FFFCF7] px-6 py-3 text-base font-bold text-[#231A16] transition-colors hover:border-[#6B5B53] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] active:border-b-2 sm:min-w-[190px]"
+          className="flex min-h-[64px] cursor-pointer items-center justify-center gap-2.5 rounded-[12px] border border-[var(--border-hairline)] border-b-4 border-b-black/60 bg-[var(--surface-card)] px-6 py-3 text-base font-bold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brass)] active:border-b-2 sm:min-w-[190px]"
         >
           <Copy size={18} strokeWidth={1.5} aria-hidden="true" />
           <span>{copied ? 'Copied' : 'Copy Result'}</span>
@@ -242,8 +267,8 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
       </div>
 
       {fallbackText && (
-        <div className="rounded-[12px] border border-[#E8DFD3] bg-[#FFFCF7] p-4">
-          <p className="mb-2 text-sm font-medium text-[#6B5B53]">
+        <div className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4">
+          <p className="mb-2 text-sm font-medium text-[var(--ink-secondary)]">
             Clipboard unavailable. Select and copy your summary:
           </p>
           <textarea
@@ -251,14 +276,14 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
             rows={5}
             value={fallbackText}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-[8px] border border-[#E8DFD3] bg-[#FBF7F0] p-3 text-sm text-[#231A16]"
+            className="w-full rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-recessed)] p-3 text-sm text-[var(--ink-primary)]"
           />
         </div>
       )}
 
-      {/* Expandable Review Log with soft lift on open */}
+      {/* Expandable Review Log */}
       <div className="paper-cardstock px-5 py-4 sm:px-7 sm:py-5">
-        <h3 className="font-serif-display mb-2 text-[1.65rem] text-[#231A16]">
+        <h3 className="font-serif-display mb-2 text-[1.65rem] text-[var(--ink-primary)]">
           Review the samples
         </h3>
         <Accordion
@@ -277,31 +302,33 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
               <AccordionItem
                 key={rec.sample.id}
                 value={rec.sample.id}
-                className="accordion-lift border-[#E8DFD3] transition-[transform,box-shadow,background-color] duration-200 data-[state=open]:my-1 data-[state=open]:-translate-y-0.5 data-[state=open]:rounded-[12px] data-[state=open]:bg-[#FFFCF7] data-[state=open]:px-3 data-[state=open]:shadow-[0_6px_18px_-8px_rgba(35,26,22,0.12)]"
+                className="accordion-lift border-[var(--border-hairline)] transition-[transform,box-shadow,background-color] duration-200 data-[state=open]:my-1 data-[state=open]:-translate-y-0.5 data-[state=open]:rounded-[12px] data-[state=open]:bg-[var(--surface-subtle)]/55 data-[state=open]:px-3 data-[state=open]:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.55)]"
               >
                 <AccordionTrigger className="min-h-[54px] cursor-pointer items-center py-3.5 text-base hover:no-underline">
                   <div className="flex flex-1 items-center justify-between gap-3 pr-2">
                     <div className="flex items-center gap-3">
                       {rec.isCorrect ? (
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#231A16] text-[#FBF7F0]">
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--ink-primary)] text-[var(--bg-desk)]">
                           <Check size={14} strokeWidth={2.25} aria-hidden="true" />
                         </span>
                       ) : (
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#231A16] text-[#231A16]">
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--ink-secondary)] text-[var(--ink-primary)]">
                           <X size={14} strokeWidth={2} aria-hidden="true" />
                         </span>
                       )}
-                      <span className="text-sm font-medium text-[#6B5B53] tabular-nums">
+                      <span className="text-sm font-medium text-[var(--ink-secondary)] tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span className="text-base font-medium text-[#231A16]">
+                      <span className="text-base font-medium text-[var(--ink-primary)]">
                         {FORMAT_LABELS[rec.sample.format]}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-sm font-semibold">
                       <span
-                        className={isHuman ? 'text-[#3E6254]' : 'text-[#9E4226]'}
+                        style={{
+                          color: isHuman ? 'var(--accent-human)' : 'var(--accent-ai)',
+                        }}
                       >
                         {isHuman ? 'Human' : 'AI'}
                       </span>
@@ -310,7 +337,7 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                 </AccordionTrigger>
 
                 <AccordionContent>
-                  <div className="space-y-4 border-t border-[#E8DFD3] pt-4">
+                  <div className="space-y-4 border-t border-[var(--border-hairline)] pt-4">
                     <Specimen
                       sample={rec.sample}
                       revealed
@@ -324,12 +351,6 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                         {rec.sample.clues.map((clue, cIdx) => {
                           const clueNum = cIdx + 1;
                           const isActive = activeClue === clueNum;
-                          const badgeStyles = isHuman
-                            ? 'bg-[#3E6254] text-[#FBF7F0]'
-                            : 'bg-[#9E4226] text-[#FBF7F0]';
-                          const activeStyles = isHuman
-                            ? 'border-[#3E6254] bg-[#EBF2EE]'
-                            : 'border-[#9E4226] bg-[#FAEEE9]';
 
                           return (
                             <button
@@ -341,31 +362,48 @@ export function Results({ stats, records, onPlayAgain }: ResultsProps) {
                               onFocus={() => setActiveClue(clueNum)}
                               onBlur={() => setActiveClue(null)}
                               onClick={() => setActiveClue(isActive ? null : clueNum)}
-                              className={`flex min-h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${
-                                isActive
-                                  ? activeStyles
-                                  : 'border-[#E8DFD3] bg-[#FBF7F0] hover:border-[#6B5B53]'
-                              }`}
+                              style={{
+                                backgroundColor: isActive
+                                  ? isHuman
+                                    ? 'var(--accent-human-tint)'
+                                    : 'var(--accent-ai-tint)'
+                                  : 'var(--surface-recessed)',
+                                borderColor: isActive
+                                  ? isHuman
+                                    ? 'var(--accent-human)'
+                                    : 'var(--accent-ai)'
+                                  : 'var(--border-hairline)',
+                              }}
+                              className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brass)]"
                             >
                               <span
-                                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] text-xs font-bold tabular-nums ${badgeStyles}`}
+                                style={{
+                                  backgroundColor: isHuman
+                                    ? 'var(--accent-human)'
+                                    : 'var(--accent-ai)',
+                                  color: 'var(--bg-desk)',
+                                }}
+                                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] text-xs font-bold tabular-nums"
                               >
                                 {clueNum}
                               </span>
-                              <span className="text-[#231A16]">{clue.note}</span>
+                              <span className="text-[var(--ink-primary)]">{clue.note}</span>
                             </button>
                           );
                         })}
                       </div>
                     )}
 
-                    <div className="space-y-1 border-t border-[#E8DFD3] pt-3">
-                      <p className="text-base leading-[1.65] text-[#231A16]">
+                    <div className="space-y-1 border-t border-[var(--border-hairline)] pt-3">
+                      <p className="text-base leading-[1.65] text-[var(--ink-primary)]">
                         {rec.sample.explanation}
                       </p>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-[#6B5B53]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-[var(--ink-secondary)]">
                         <span>{rec.sample.origin}</span>
                         <span>Your guess: {rec.guess === 'human' ? 'Human' : 'AI'}</span>
+                        {rec.confidence && (
+                          <span className="capitalize">Confidence: {rec.confidence}</span>
+                        )}
                       </div>
                     </div>
                   </div>
