@@ -114,15 +114,15 @@ export function TiltCard({
             : {}),
         }}
       >
-        {children}
+        <div className="relative z-10">{children}</div>
 
-        {/* Opposite-moving paper sheen */}
+        {/* Opposite-moving paper sheen (strictly behind text) */}
         {enabled && (
           <motion.div
             aria-hidden="true"
-            className="paper-sheen pointer-events-none absolute -inset-10 z-20 transition-opacity duration-200"
+            className="paper-sheen pointer-events-none absolute -inset-10 z-0 transition-opacity duration-200"
             style={{
-              opacity: isHovering ? 0.65 : 0,
+              opacity: isHovering ? 0.45 : 0,
               x: sheenX,
               y: sheenY,
             }}
