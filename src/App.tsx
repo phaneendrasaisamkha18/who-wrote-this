@@ -29,7 +29,7 @@ export function App() {
     <div className="relative flex min-h-screen flex-col bg-[#FBF7F0] text-[#231A16]">
       <PaperGrain />
 
-      <main className="relative z-10 flex flex-1 flex-col">
+      <main className="flex flex-1 flex-col">
         {game.screen === 'cover' && (
           <Cover
             bestScore={game.bestScore}
@@ -62,7 +62,11 @@ export function App() {
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-[#E0D6C8] px-6 py-4 text-center text-xs text-[#231A16]/75">
+      <footer
+        className={`border-t border-[#E0D6C8] px-6 py-4 text-center text-xs text-[#231A16]/75 ${
+          game.screen === 'round' ? 'pb-24 lg:pb-4' : ''
+        }`}
+      >
         Human samples were written by real people; AI samples by an AI model. Curated for comparison, not a detection test.
       </footer>
     </div>

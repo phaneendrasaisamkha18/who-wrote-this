@@ -64,8 +64,8 @@ export function Specimen({ sample, revealed = false }: SpecimenProps) {
 
   const isHuman = sample.source === 'human';
   const markClass = isHuman
-    ? 'bg-[#4A6B5D]/14 underline decoration-[#4A6B5D] decoration-solid decoration-[1.5px] underline-offset-[4px]'
-    : 'bg-[#C25E3E]/14 underline decoration-[#C25E3E] decoration-dashed decoration-[1.5px] underline-offset-[4px]';
+    ? 'bg-[#4A6B5D]/14 underline decoration-[#4A6B5D] decoration-solid decoration-[1.5px] underline-offset-[2px]'
+    : 'bg-[#C25E3E]/14 underline decoration-[#C25E3E] decoration-dashed decoration-[1.5px] underline-offset-[2px]';
   const supColorClass = isHuman ? 'text-[#4A6B5D]' : 'text-[#9E4226]';
 
   const renderedBody = (

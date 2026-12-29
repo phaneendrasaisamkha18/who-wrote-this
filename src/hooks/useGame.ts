@@ -166,21 +166,14 @@ export function useGame() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [screen, currentGuess, isLastRound, records]);
 
-  // Focus Next after a guess; focus sample after advancing to a new round
+  // Focus Next after a guess; sample focus on advance is handled when the new RoundStage mounts
   useEffect(() => {
-    if (screen !== 'round') return;
-    if (isRevealed) {
-      const id = window.requestAnimationFrame(() => {
-        nextButtonRef.current?.focus();
-      });
-      return () => window.cancelAnimationFrame(id);
-    } else {
-      const id = window.requestAnimationFrame(() => {
-        sampleRef.current?.focus();
-      });
-      return () => window.cancelAnimationFrame(id);
-    }
-  }, [screen, isRevealed, roundIndex]);
+    if (screen !== 'round' || !isRevealed) return;
+    const id = window.requestAnimationFrame(() => {
+      nextButtonRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [screen, isRevealed]);
 
   // Global keyboard shortcuts
   useEffect(() => {
