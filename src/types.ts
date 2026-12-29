@@ -32,11 +32,14 @@ export type RoundRecord = {
 export type GameStats = {
   score: number;
   total: number;
+  accuracyPct: number;
   verdict: string;
   humanCorrect: number;
   humanTotal: number;
   aiCorrect: number;
   aiTotal: number;
   aiGuesses: number;
+  biasTitle: string;
   biasLine: string;
+  bestStreak: number;
 };

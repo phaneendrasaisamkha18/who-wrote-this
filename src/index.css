@@ -115,6 +115,20 @@
   transition: background-size 450ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
 }
 
+@keyframes ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.06);
+  }
+}
+
+.ambient-glow {
+  animation: ambient-drift 30s ease-in-out infinite;
+}
+
 @media (hover: none), (pointer: coarse) {
   .key-hint {
     display: none;

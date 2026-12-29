@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { SAMPLES } from '@/data/samples';
 import type { GameStats, RoundRecord, Sample, Screen, Source } from '@/types';
 
 const BEST_SCORE_KEY = 'who-wrote-this:best-score';
+const SUSPENSE_BEAT_MS = 250;
+const NEXT_LOCK_MS = 400;
 
 function hasLongRun(items: Sample[], maxRun = 3): boolean {
   let run = 1;
@@ -53,7 +56,7 @@ function writeBestScore(score: number): void {
   }
 }
 
-export function computeStats(records: RoundRecord[]): GameStats {
+export function computeStats(records: RoundRecord[], bestStreak: number): GameStats {
   const total = records.length;
   let score = 0;
   let humanCorrect = 0;
@@ -74,6 +77,8 @@ export function computeStats(records: RoundRecord[]): GameStats {
     }
   }
 
+  const accuracyPct = total > 0 ? Math.round((score / total) * 100) : 0;
+
   let verdict = 'The machines had you this time';
   if (score >= 9) {
     verdict = 'A sharp eye';
@@ -81,74 +86,146 @@ export function computeStats(records: RoundRecord[]): GameStats {
     verdict = 'Good instincts, a few blind spots';
   }
 
-  let biasLine = 'Your guesses were balanced';
+  let biasTitle = 'Your guesses were balanced';
+  let biasLine = `You split your guesses evenly: ${total - aiGuesses} Human and ${aiGuesses} AI.`;
   if (aiGuesses > 5) {
-    biasLine = 'You leaned skeptical';
+    biasTitle = 'You leaned skeptical';
+    biasLine = `You guessed AI ${aiGuesses} out of ${total} times, even when a person wrote it.`;
   } else if (aiGuesses < 5) {
-    biasLine = 'You leaned trusting';
+    biasTitle = 'You leaned trusting';
+    biasLine = `You guessed AI ${aiGuesses} out of ${total} times, giving writers the benefit of the doubt.`;
   }
 
   return {
     score,
     total,
+    accuracyPct,
     verdict,
     humanCorrect,
     humanTotal,
     aiCorrect,
     aiTotal,
     aiGuesses,
+    biasTitle,
     biasLine,
+    bestStreak,
   };
 }
 
 export function buildCopyText(stats: GameStats, records: RoundRecord[]): string {
   const marks = records.map((r) => (r.isCorrect ? '✓' : '×')).join(' ');
   return [
-    `Who Wrote This? — ${stats.score}/${stats.total} (${stats.verdict})`,
+    `Who Wrote This? — ${stats.score}/${stats.total} (${stats.accuracyPct}%)`,
+    `${stats.verdict} · Best streak: ${stats.bestStreak}`,
     `Human spotted: ${stats.humanCorrect}/${stats.humanTotal} | AI spotted: ${stats.aiCorrect}/${stats.aiTotal}`,
-    `${stats.biasLine}`,
+    `${stats.biasTitle}`,
     marks,
   ].join('\n');
 }
 
 export function useGame() {
+  const prefersReducedMotion = useReducedMotion();
   const [screen, setScreen] = useState<Screen>('cover');
   const [deck, setDeck] = useState<Sample[]>(() => shuffleSamples(SAMPLES));
   const [roundIndex, setRoundIndex] = useState(0);
   const [currentGuess, setCurrentGuess] = useState<Source | null>(null);
+  const [isSuspense, setIsSuspense] = useState(false);
+  const [canAdvance, setCanAdvance] = useState(false);
   const [records, setRecords] = useState<RoundRecord[]>([]);
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
   const [bestScore, setBestScore] = useState<number | null>(() => readBestScore(SAMPLES.length));
 
   const sampleRef = useRef<HTMLElement | null>(null);
   const nextButtonRef = useRef<HTMLButtonElement | null>(null);
+  const beatTimerRef = useRef<number | null>(null);
+  const lockTimerRef = useRef<number | null>(null);
+  const canAdvanceRef = useRef(false);
+
+  const clearTimers = useCallback(() => {
+    if (beatTimerRef.current !== null) {
+      window.clearTimeout(beatTimerRef.current);
+      beatTimerRef.current = null;
+    }
+    if (lockTimerRef.current !== null) {
+      window.clearTimeout(lockTimerRef.current);
+      lockTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
 
   const currentSample = deck[roundIndex];
-  const isRevealed = currentGuess !== null;
+  const isLocked = currentGuess !== null;
+  const isRevealed = isLocked && !isSuspense;
   const isLastRound = roundIndex === deck.length - 1;
 
-  const stats = useMemo(() => computeStats(records), [records]);
+  const stats = useMemo(() => computeStats(records, bestStreak), [records, bestStreak]);
+  const liveScore = useMemo(
+    () => records.reduce((acc, r) => acc + (r.isCorrect ? 1 : 0), 0),
+    [records],
+  );
 
   const start = useCallback(() => {
+    clearTimers();
     setDeck(shuffleSamples(SAMPLES));
     setRoundIndex(0);
     setCurrentGuess(null);
+    setIsSuspense(false);
+    setCanAdvance(false);
+    canAdvanceRef.current = false;
     setRecords([]);
+    setStreak(0);
+    setBestStreak(0);
     setScreen('round');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [clearTimers]);
 
   const submitGuess = useCallback(
     (choice: Source) => {
       if (screen !== 'round' || currentGuess !== null || !currentSample) return;
+      clearTimers();
+
       const isCorrect = choice === currentSample.source;
       setCurrentGuess(choice);
       setRecords((prev) => [...prev, { sample: currentSample, guess: choice, isCorrect }]);
+
+      if (isCorrect) {
+        setStreak((prev) => {
+          const nextStreak = prev + 1;
+          setBestStreak((best) => Math.max(best, nextStreak));
+          return nextStreak;
+        });
+      } else {
+        setStreak(0);
+      }
+
+      setCanAdvance(false);
+      canAdvanceRef.current = false;
+
+      if (prefersReducedMotion) {
+        setIsSuspense(false);
+      } else {
+        setIsSuspense(true);
+        beatTimerRef.current = window.setTimeout(() => {
+          setIsSuspense(false);
+          beatTimerRef.current = null;
+        }, SUSPENSE_BEAT_MS);
+      }
+
+      lockTimerRef.current = window.setTimeout(() => {
+        setCanAdvance(true);
+        canAdvanceRef.current = true;
+        lockTimerRef.current = null;
+      }, NEXT_LOCK_MS);
     },
-    [screen, currentGuess, currentSample],
+    [screen, currentGuess, currentSample, clearTimers, prefersReducedMotion],
   );
 
   const next = useCallback(() => {
-    if (screen !== 'round' || currentGuess === null) return;
+    if (screen !== 'round' || currentGuess === null || !canAdvanceRef.current) return;
+    clearTimers();
+
     if (isLastRound) {
       const finalScore = records.reduce((acc, r) => acc + (r.isCorrect ? 1 : 0), 0);
       setBestScore((prev) => {
@@ -163,10 +240,13 @@ export function useGame() {
 
     setRoundIndex((i) => i + 1);
     setCurrentGuess(null);
+    setIsSuspense(false);
+    setCanAdvance(false);
+    canAdvanceRef.current = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [screen, currentGuess, isLastRound, records]);
+  }, [screen, currentGuess, isLastRound, records, clearTimers]);
 
-  // Focus Next after a guess; sample focus on advance is handled when the new RoundStage mounts
+  // Focus Next once reveal lands
   useEffect(() => {
     if (screen !== 'round' || !isRevealed) return;
     const id = window.requestAnimationFrame(() => {
@@ -187,7 +267,7 @@ export function useGame() {
       if (screen !== 'round') return;
 
       const key = e.key.toLowerCase();
-      if (!isRevealed) {
+      if (currentGuess === null) {
         if (key === 'h') {
           e.preventDefault();
           submitGuess('human');
@@ -201,6 +281,9 @@ export function useGame() {
       if (e.key === 'Enter' || e.key === ' ') {
         const active = document.activeElement;
         if (active && active.tagName === 'BUTTON') {
+          if (!canAdvanceRef.current) {
+            e.preventDefault();
+          }
           return;
         }
         e.preventDefault();
@@ -210,7 +293,7 @@ export function useGame() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, isRevealed, submitGuess, next]);
+  }, [screen, currentGuess, submitGuess, next]);
 
   return {
     screen,
@@ -219,9 +302,15 @@ export function useGame() {
     totalRounds: deck.length,
     currentSample,
     currentGuess,
+    isLocked,
+    isSuspense,
     isRevealed,
+    canAdvance,
     isLastRound,
     records,
+    liveScore,
+    streak,
+    bestStreak,
     stats,
     bestScore,
     sampleRef,
