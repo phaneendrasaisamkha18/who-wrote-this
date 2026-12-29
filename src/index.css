@@ -99,6 +99,12 @@
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+.editorial-double-rule {
+  height: 5px;
+  border-top: 1px solid var(--border-sand);
+  border-bottom: 1px solid var(--border-sand);
+}
+
 .card-tactile {
   background-color: var(--bg-card);
   border: 1px solid var(--border-sand);
