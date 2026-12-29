@@ -1,4 +1,14 @@
-import type { Clue, Sample } from '@/types';
+import { motion } from 'motion/react';
+import type { Clue, Format, Sample } from '@/types';
+
+const FORMAT_LABELS: Record<Format, string> = {
+  email: 'Email',
+  review: 'Product review',
+  chat: 'Chat message',
+  commit: 'Commit message',
+  literary: 'Literary excerpt',
+  product: 'Product description',
+};
 
 type Segment =
   | { type: 'text'; value: string }
@@ -52,10 +62,11 @@ export function Specimen({ sample, revealed = false }: SpecimenProps) {
     ? splitTextWithClues(sample.text, sample.clues)
     : [{ type: 'text' as const, value: sample.text }];
 
-  const highlightStyle =
-    sample.source === 'human'
-      ? 'bg-[#4A6B5D]/15 underline decoration-[#4A6B5D] decoration-solid underline-offset-4'
-      : 'bg-[#C25E3E]/15 underline decoration-[#C25E3E] decoration-dashed underline-offset-4';
+  const isHuman = sample.source === 'human';
+  const markClass = isHuman
+    ? 'bg-[#4A6B5D]/14 underline decoration-[#4A6B5D] decoration-solid decoration-[1.5px] underline-offset-[4px]'
+    : 'bg-[#C25E3E]/14 underline decoration-[#C25E3E] decoration-dashed decoration-[1.5px] underline-offset-[4px]';
+  const supColorClass = isHuman ? 'text-[#4A6B5D]' : 'text-[#9E4226]';
 
   const renderedBody = (
     <>
@@ -63,68 +74,83 @@ export function Specimen({ sample, revealed = false }: SpecimenProps) {
         seg.type === 'text' ? (
           <span key={i}>{seg.value}</span>
         ) : (
-          <mark key={i} className={`text-inherit ${highlightStyle}`}>
+          <motion.mark
+            key={`${sample.id}-clue-${seg.index}`}
+            initial={{ opacity: 0.35 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25, delay: (seg.index - 1) * 0.05 }}
+            className={`inline text-inherit ${markClass}`}
+          >
             {seg.value}
-            <sup className="ml-0.5 text-xs font-medium tabular-nums">[{seg.index}]</sup>
-          </mark>
+            <sup
+              style={{ verticalAlign: 'super', lineHeight: 0 }}
+              className={`ml-0.5 text-[0.7em] font-bold tabular-nums ${supColorClass}`}
+            >
+              {seg.index}
+            </sup>
+          </motion.mark>
         ),
       )}
     </>
   );
 
-  if (sample.format === 'email') {
-    return (
-      <div className="space-y-3 border border-[#E0D6C8] bg-[#F2EAE0]/60 p-5">
-        <div className="space-y-1 border-b border-[#E0D6C8] pb-3 text-sm">
-          <div>
-            <span className="text-[#231A16]/70">From: </span>
-            <span className="font-medium">{sample.meta?.from ?? 'Unknown'}</span>
+  return (
+    <div>
+      <p className="mb-3 text-sm font-medium text-[#231A16]/75">
+        {FORMAT_LABELS[sample.format]}
+      </p>
+
+      {sample.format === 'email' && (
+        <div className="bg-[#F2EAE0] px-6 py-5 sm:px-7 sm:py-6">
+          <div className="space-y-1.5 border-b border-[#E0D6C8] pb-4 text-sm">
+            <div className="flex gap-2">
+              <span className="w-16 shrink-0 text-[#231A16]/70">From</span>
+              <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Unknown'}</span>
+            </div>
+            <div className="flex gap-2">
+              <span className="w-16 shrink-0 text-[#231A16]/70">Subject</span>
+              <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'No subject'}</span>
+            </div>
           </div>
-          <div>
-            <span className="text-[#231A16]/70">Subject: </span>
-            <span className="font-medium">{sample.meta?.subject ?? 'No subject'}</span>
+          <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-[1.7] text-[#231A16]">
+            {renderedBody}
+          </p>
+        </div>
+      )}
+
+      {sample.format === 'chat' && (
+        <div className="py-2">
+          <div className="max-w-lg rounded-2xl rounded-bl-[4px] bg-[#F2EAE0] px-6 py-5">
+            <p className="whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
+              {renderedBody}
+            </p>
           </div>
         </div>
-        <p className="whitespace-pre-line text-base leading-relaxed">{renderedBody}</p>
-      </div>
-    );
-  }
+      )}
 
-  if (sample.format === 'chat') {
-    return (
-      <div className="max-w-lg rounded-2xl rounded-bl-sm border border-[#E0D6C8] bg-[#F2EAE0] px-5 py-4">
-        <p className="whitespace-pre-line text-base leading-relaxed">{renderedBody}</p>
-      </div>
-    );
-  }
+      {sample.format === 'commit' && (
+        <div className="border-l-2 border-[#231A16]/25 bg-[#F2EAE0] px-6 py-5">
+          <pre className="font-mono-commit whitespace-pre-wrap break-words text-[0.9375rem] leading-[1.7] text-[#231A16]">
+            {renderedBody}
+          </pre>
+        </div>
+      )}
 
-  if (sample.format === 'commit') {
-    return (
-      <div className="border border-[#E0D6C8] bg-[#F2EAE0] p-5">
-        <pre
-          className="whitespace-pre-wrap text-sm leading-relaxed"
-          style={{ fontFamily: '"JetBrains Mono", monospace' }}
-        >
-          {renderedBody}
-        </pre>
-      </div>
-    );
-  }
+      {sample.format === 'literary' && (
+        <blockquote className="border-l-2 border-[#E0D6C8] py-1 pl-6">
+          <p className="font-serif-display whitespace-pre-line text-[1.65rem] leading-[1.38] text-[#231A16] sm:text-[1.9rem]">
+            {renderedBody}
+          </p>
+        </blockquote>
+      )}
 
-  if (sample.format === 'literary') {
-    return (
-      <blockquote
-        className="border-l-2 border-[#E0D6C8] pl-5 text-2xl leading-snug"
-        style={{ fontFamily: '"Instrument Serif", serif' }}
-      >
-        {renderedBody}
-      </blockquote>
-    );
-  }
-
-  return (
-    <div className="border-y border-[#E0D6C8] py-5">
-      <p className="whitespace-pre-line text-base leading-relaxed">{renderedBody}</p>
+      {(sample.format === 'review' || sample.format === 'product') && (
+        <div className="border-y border-[#E0D6C8] py-5">
+          <p className="whitespace-pre-line text-[1.0625rem] leading-[1.72] text-[#231A16]">
+            {renderedBody}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

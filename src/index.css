@@ -24,6 +24,32 @@
     color: var(--ink-espresso);
     font-family: "DM Sans", sans-serif;
     margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-commit {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.editorial-double-rule {
+  height: 5px;
+  border-top: 1px solid var(--rule-taupe);
+  border-bottom: 1px solid var(--rule-taupe);
+}
+
+.hover-lift {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
   }
 }
 
