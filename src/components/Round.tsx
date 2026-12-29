@@ -127,10 +127,10 @@ function RoundStage({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduced ? { opacity: 1 } : { opacity: 0, x: -24 }}
       transition={reduced ? { duration: 0 } : { duration: 0.28, ease: EASE_EDITORIAL }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3.5"
     >
       {/* Question / Verdict Bar slot (stable height so nothing above the action area jumps) */}
-      <div className="min-h-[60px] flex items-center" aria-live="polite">
+      <div className="min-h-[54px] flex items-center" aria-live="polite">
         {!isRevealed ? (
           <h2 className="font-serif-display text-[1.75rem] leading-tight text-[#231A16] sm:text-[2rem]">
             Did a person or AI write this?
@@ -140,7 +140,7 @@ function RoundStage({
             initial={reduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={reduced ? { duration: 0 } : { duration: 0.2, ease: EASE_EDITORIAL }}
-            className="flex min-h-[60px] w-full flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#231A16] px-4 py-2.5 text-[#FBF7F0]"
+            className="flex min-h-[54px] w-full flex-wrap items-center justify-between gap-2 rounded-[12px] bg-[#231A16] px-4 py-2 text-[#FBF7F0]"
           >
             <div className="flex items-center gap-2.5 text-base font-bold sm:text-lg">
               {isCorrect ? (
@@ -168,9 +168,9 @@ function RoundStage({
             : { x: 0 }
         }
         transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
-        className="card-tactile px-5 py-5 outline-none sm:px-7 sm:py-6"
+        className="card-tactile px-5 py-4 outline-none sm:px-7 sm:py-5"
       >
-        <div className="mb-3 flex min-h-[34px] items-center justify-between gap-4">
+        <div className="mb-2.5 flex min-h-[30px] items-center justify-between gap-4">
           <span className="text-sm font-medium text-[#6B5B53]">
             {FORMAT_LABELS[sample.format]}
           </span>
@@ -328,9 +328,9 @@ export function Round({
   const isCorrect = guess === sample.source;
 
   return (
-    <section className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-5 pt-4 pb-6 sm:px-8 sm:pt-5">
+    <section className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-5 pt-3.5 pb-5 sm:px-8 sm:pt-4">
       {/* Top Bar: Round X of 10, 10 progress dots, rolling Score, Streak pill */}
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFD3] pb-3.5">
+      <header className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFD3] pb-3">
         <div className="flex items-center gap-3.5">
           <span className="text-sm font-semibold text-[#231A16] tabular-nums">
             Round {roundIndex + 1} of {totalRounds}

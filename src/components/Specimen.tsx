@@ -112,9 +112,10 @@ export function Specimen({
         const supColor = isHuman ? 'text-[#3E6254]' : 'text-[#9E4226]';
 
         return (
-          <button
+          <span
             key={`${sample.id}-clue-${seg.index}`}
-            type="button"
+            role="button"
+            tabIndex={0}
             aria-pressed={isActive}
             aria-label={`Highlight clue ${seg.index}: ${seg.clue.note}`}
             onMouseEnter={() => onActiveClueChange?.(seg.index)}
@@ -122,11 +123,15 @@ export function Specimen({
             onFocus={() => onActiveClueChange?.(seg.index)}
             onBlur={() => onActiveClueChange?.(null)}
             onClick={() => onActiveClueChange?.(isActive ? null : seg.index)}
-            className={`clue-underline inline cursor-pointer rounded-[2px] border-0 p-0 text-left align-baseline font-inherit text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${bgWash}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                onActiveClueChange?.(isActive ? null : seg.index);
+              }
+            }}
+            className={`clue-underline inline cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${bgWash}`}
             style={{
-              font: 'inherit',
-              letterSpacing: 'inherit',
-              lineHeight: 'inherit',
               backgroundImage: underlineGradient,
               backgroundSize: drawn ? '100% 2px' : '0% 2px',
               transitionDelay: instantUnderlines ? '0ms' : `${(seg.index - 1) * 200}ms`,
@@ -139,7 +144,7 @@ export function Specimen({
             >
               {seg.index}
             </sup>
-          </button>
+          </span>
         );
       })}
     </>

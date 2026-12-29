@@ -287,7 +287,7 @@ export function useGame() {
 
       if (e.key === 'Enter' || e.key === ' ') {
         const active = document.activeElement;
-        if (active && active.tagName === 'BUTTON') {
+        if (active && (active.tagName === 'BUTTON' || active.getAttribute('role') === 'button')) {
           if (!canAdvanceRef.current) {
             e.preventDefault();
           }
