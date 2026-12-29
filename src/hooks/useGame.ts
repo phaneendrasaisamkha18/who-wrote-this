@@ -185,7 +185,20 @@ export function useGame() {
     setRecords([]);
     setBestStreak(0);
     setScreen('round');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [clearTimers]);
+
+  const goHome = useCallback(() => {
+    clearTimers();
+    setRoundIndex(0);
+    setCurrentGuess(null);
+    setIsSuspense(false);
+    setCanAdvance(false);
+    canAdvanceRef.current = false;
+    setRecords([]);
+    setBestStreak(0);
+    setScreen('cover');
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [clearTimers]);
 
   const submitGuess = useCallback(
@@ -241,7 +254,7 @@ export function useGame() {
         return nextBest;
       });
       setScreen('results');
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
 
@@ -250,7 +263,7 @@ export function useGame() {
     setIsSuspense(false);
     setCanAdvance(false);
     canAdvanceRef.current = false;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [screen, currentGuess, isLastRound, records, clearTimers]);
 
   // Focus Next once reveal lands
@@ -323,6 +336,7 @@ export function useGame() {
     sampleRef,
     nextButtonRef,
     start,
+    goHome,
     submitGuess,
     next,
   };
