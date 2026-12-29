@@ -132,7 +132,6 @@ export function useGame() {
   const [isSuspense, setIsSuspense] = useState(false);
   const [canAdvance, setCanAdvance] = useState(false);
   const [records, setRecords] = useState<RoundRecord[]>([]);
-  const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [bestScore, setBestScore] = useState<number | null>(() => readBestScore(SAMPLES.length));
 
@@ -161,10 +160,19 @@ export function useGame() {
   const isLastRound = roundIndex === deck.length - 1;
 
   const stats = useMemo(() => computeStats(records, bestStreak), [records, bestStreak]);
-  const liveScore = useMemo(
-    () => records.reduce((acc, r) => acc + (r.isCorrect ? 1 : 0), 0),
-    [records],
-  );
+  const liveScore = useMemo(() => {
+    const visibleRecords = isSuspense ? records.slice(0, -1) : records;
+    return visibleRecords.reduce((acc, r) => acc + (r.isCorrect ? 1 : 0), 0);
+  }, [records, isSuspense]);
+  const liveStreak = useMemo(() => {
+    const visibleRecords = isSuspense ? records.slice(0, -1) : records;
+    let count = 0;
+    for (let i = visibleRecords.length - 1; i >= 0; i--) {
+      if (visibleRecords[i].isCorrect) count += 1;
+      else break;
+    }
+    return count;
+  }, [records, isSuspense]);
 
   const start = useCallback(() => {
     clearTimers();
@@ -175,7 +183,6 @@ export function useGame() {
     setCanAdvance(false);
     canAdvanceRef.current = false;
     setRecords([]);
-    setStreak(0);
     setBestStreak(0);
     setScreen('round');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -188,16 +195,16 @@ export function useGame() {
 
       const isCorrect = choice === currentSample.source;
       setCurrentGuess(choice);
-      setRecords((prev) => [...prev, { sample: currentSample, guess: choice, isCorrect }]);
+      const nextRecords = [...records, { sample: currentSample, guess: choice, isCorrect }];
+      setRecords(nextRecords);
 
       if (isCorrect) {
-        setStreak((prev) => {
-          const nextStreak = prev + 1;
-          setBestStreak((best) => Math.max(best, nextStreak));
-          return nextStreak;
-        });
-      } else {
-        setStreak(0);
+        let run = 0;
+        for (let i = nextRecords.length - 1; i >= 0; i--) {
+          if (nextRecords[i].isCorrect) run += 1;
+          else break;
+        }
+        setBestStreak((best) => Math.max(best, run));
       }
 
       setCanAdvance(false);
@@ -219,7 +226,7 @@ export function useGame() {
         lockTimerRef.current = null;
       }, NEXT_LOCK_MS);
     },
-    [screen, currentGuess, currentSample, clearTimers, prefersReducedMotion],
+    [screen, currentGuess, currentSample, records, clearTimers, prefersReducedMotion],
   );
 
   const next = useCallback(() => {
@@ -309,7 +316,7 @@ export function useGame() {
     isLastRound,
     records,
     liveScore,
-    streak,
+    streak: liveStreak,
     bestStreak,
     stats,
     bestScore,

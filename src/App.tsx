@@ -66,8 +66,13 @@ export function App() {
             roundIndex={game.roundIndex}
             totalRounds={game.totalRounds}
             guess={game.currentGuess}
+            isLocked={game.isLocked}
+            isSuspense={game.isSuspense}
             isRevealed={game.isRevealed}
             isLastRound={game.isLastRound}
+            records={game.records}
+            liveScore={game.liveScore}
+            streak={game.streak}
             sampleRef={game.sampleRef}
             nextButtonRef={game.nextButtonRef}
             onGuess={game.submitGuess}

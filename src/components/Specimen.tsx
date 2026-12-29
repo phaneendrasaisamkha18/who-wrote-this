@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import type { Clue, Format, Sample } from '@/types';
 
 const FORMAT_LABELS: Record<Format, string> = {
@@ -55,72 +55,125 @@ function splitTextWithClues(text: string, clues: Clue[]): Segment[] {
 type SpecimenProps = {
   sample: Sample;
   revealed?: boolean;
+  activeClueIndex?: number | null;
+  onActiveClueChange?: (index: number | null) => void;
+  instantUnderlines?: boolean;
+  showFormatHeader?: boolean;
 };
 
-export function Specimen({ sample, revealed = false }: SpecimenProps) {
+export function Specimen({
+  sample,
+  revealed = false,
+  activeClueIndex = null,
+  onActiveClueChange,
+  instantUnderlines = false,
+  showFormatHeader = false,
+}: SpecimenProps) {
+  const [drawn, setDrawn] = useState(() => Boolean(revealed && instantUnderlines));
+
+  useEffect(() => {
+    if (!revealed) {
+      setDrawn(false);
+      return;
+    }
+    if (instantUnderlines) {
+      setDrawn(true);
+      return;
+    }
+    const id = window.requestAnimationFrame(() => {
+      setDrawn(true);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [revealed, instantUnderlines, sample.id]);
+
   const segments = revealed
     ? splitTextWithClues(sample.text, sample.clues)
     : [{ type: 'text' as const, value: sample.text }];
 
   const isHuman = sample.source === 'human';
-  const markClass = isHuman
-    ? 'bg-[#4A6B5D]/14 underline decoration-[#4A6B5D] decoration-solid decoration-[1.5px] underline-offset-[2px]'
-    : 'bg-[#C25E3E]/14 underline decoration-[#C25E3E] decoration-dashed decoration-[1.5px] underline-offset-[2px]';
-  const supColorClass = isHuman ? 'text-[#4A6B5D]' : 'text-[#9E4226]';
+  const underlineGradient = isHuman
+    ? 'linear-gradient(to right, #3E6254, #3E6254)'
+    : 'repeating-linear-gradient(to right, #9E4226 0 6px, transparent 6px 10px)';
 
   const renderedBody = (
     <>
-      {segments.map((seg, i) =>
-        seg.type === 'text' ? (
-          <span key={i}>{seg.value}</span>
-        ) : (
-          <motion.mark
+      {segments.map((seg, i) => {
+        if (seg.type === 'text') {
+          return <span key={i}>{seg.value}</span>;
+        }
+        const isActive = activeClueIndex === seg.index;
+        const bgWash = isHuman
+          ? isActive
+            ? 'bg-[#3E6254]/22'
+            : 'bg-[#EBF2EE]'
+          : isActive
+            ? 'bg-[#9E4226]/20'
+            : 'bg-[#FAEEE9]';
+        const supColor = isHuman ? 'text-[#3E6254]' : 'text-[#9E4226]';
+
+        return (
+          <button
             key={`${sample.id}-clue-${seg.index}`}
-            initial={{ opacity: 0.35 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.25, delay: (seg.index - 1) * 0.05 }}
-            className={`inline text-inherit ${markClass}`}
+            type="button"
+            aria-pressed={isActive}
+            aria-label={`Highlight clue ${seg.index}: ${seg.clue.note}`}
+            onMouseEnter={() => onActiveClueChange?.(seg.index)}
+            onMouseLeave={() => onActiveClueChange?.(null)}
+            onFocus={() => onActiveClueChange?.(seg.index)}
+            onBlur={() => onActiveClueChange?.(null)}
+            onClick={() => onActiveClueChange?.(isActive ? null : seg.index)}
+            className={`clue-underline inline cursor-pointer rounded-[2px] border-0 p-0 text-left align-baseline font-inherit text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231A16] ${bgWash}`}
+            style={{
+              font: 'inherit',
+              letterSpacing: 'inherit',
+              lineHeight: 'inherit',
+              backgroundImage: underlineGradient,
+              backgroundSize: drawn ? '100% 2px' : '0% 2px',
+              transitionDelay: instantUnderlines ? '0ms' : `${(seg.index - 1) * 200}ms`,
+            }}
           >
             {seg.value}
             <sup
               style={{ verticalAlign: 'super', lineHeight: 0 }}
-              className={`ml-0.5 text-[0.7em] font-bold tabular-nums ${supColorClass}`}
+              className={`ml-0.5 text-[0.68em] font-bold tabular-nums ${supColor}`}
             >
               {seg.index}
             </sup>
-          </motion.mark>
-        ),
-      )}
+          </button>
+        );
+      })}
     </>
   );
 
   return (
     <div>
-      <p className="mb-3 text-sm font-medium text-[#231A16]/75">
-        {FORMAT_LABELS[sample.format]}
-      </p>
+      {showFormatHeader && (
+        <p className="mb-2.5 text-sm font-medium text-[#6B5B53]">
+          {FORMAT_LABELS[sample.format]}
+        </p>
+      )}
 
       {sample.format === 'email' && (
-        <div className="bg-[#F2EAE0] px-6 py-5 sm:px-7 sm:py-6">
-          <div className="space-y-1.5 border-b border-[#E0D6C8] pb-4 text-sm">
-            <div className="flex gap-2">
-              <span className="w-16 shrink-0 text-[#231A16]/70">From</span>
+        <div>
+          <div className="space-y-1.5 border-b border-[#E8DFD3] pb-3 text-sm">
+            <div className="flex gap-2.5">
+              <span className="w-16 shrink-0 font-medium text-[#6B5B53]">From</span>
               <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Unknown'}</span>
             </div>
-            <div className="flex gap-2">
-              <span className="w-16 shrink-0 text-[#231A16]/70">Subject</span>
+            <div className="flex gap-2.5">
+              <span className="w-16 shrink-0 font-medium text-[#6B5B53]">Subject</span>
               <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'No subject'}</span>
             </div>
           </div>
-          <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-[1.7] text-[#231A16]">
+          <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
             {renderedBody}
           </p>
         </div>
       )}
 
       {sample.format === 'chat' && (
-        <div className="py-2">
-          <div className="max-w-lg rounded-2xl rounded-bl-[4px] bg-[#F2EAE0] px-6 py-5">
+        <div className="py-1">
+          <div className="max-w-xl rounded-2xl rounded-bl-[4px] bg-[#F2EAE0] px-5 py-4">
             <p className="whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
               {renderedBody}
             </p>
@@ -129,32 +182,38 @@ export function Specimen({ sample, revealed = false }: SpecimenProps) {
       )}
 
       {sample.format === 'commit' && (
-        <div className="border-l-2 border-[#231A16]/25 bg-[#F2EAE0] px-6 py-5">
-          <pre className="font-mono-commit whitespace-pre-wrap break-words text-[0.9375rem] leading-[1.7] text-[#231A16]">
+        <div className="border-l-[3px] border-[#231A16]/30 bg-[#F2EAE0]/65 px-5 py-4">
+          <pre className="font-mono-commit whitespace-pre-wrap break-words text-[1rem] leading-[1.65] text-[#231A16]">
             {renderedBody}
           </pre>
         </div>
       )}
 
       {sample.format === 'literary' && (
-        <blockquote className="border-l-2 border-[#E0D6C8] py-1 pl-6">
-          <p className="font-serif-display whitespace-pre-line text-[1.65rem] leading-[1.38] text-[#231A16] sm:text-[1.9rem]">
+        <blockquote className="border-l-2 border-[#E8DFD3] py-1 pl-5 sm:pl-6">
+          <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.52] text-[#231A16] sm:text-[1.6875rem]">
             {renderedBody}
           </p>
         </blockquote>
       )}
 
       {sample.format === 'letter' && (
-        <div className="border-y border-[#E0D6C8] py-5">
-          <p className="font-serif-display whitespace-pre-line text-[1.45rem] leading-[1.5] text-[#231A16]">
+        <div
+          className="border-l-2 border-[#C25E3E]/30 pl-5 sm:pl-6"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), rgba(232, 223, 211, 0.7) calc(1.7em - 1px), rgba(232, 223, 211, 0.7) 1.7em)',
+          }}
+        >
+          <p className="font-serif-display whitespace-pre-line text-[1.375rem] leading-[1.7] text-[#231A16] sm:text-[1.55rem]">
             {renderedBody}
           </p>
         </div>
       )}
 
       {sample.format === 'review' && (
-        <div className="border-y border-[#E0D6C8] py-5">
-          <p className="whitespace-pre-line text-[1.0625rem] leading-[1.72] text-[#231A16]">
+        <div>
+          <p className="whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
             {renderedBody}
           </p>
         </div>
@@ -162,3 +221,5 @@ export function Specimen({ sample, revealed = false }: SpecimenProps) {
     </div>
   );
 }
+
+export { FORMAT_LABELS };
