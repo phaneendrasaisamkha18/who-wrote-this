@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-ssr/
+.vercel/
 *.local
 .DS_Store
 .env
@@ -10,6 +11,8 @@ dist-ssr/
 *.jpeg
 *.webp
 *.log
+*.pyc
+__pycache__/
 tmp/
 browser_evidence/
 browser_sandbox/
