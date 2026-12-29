@@ -187,7 +187,7 @@ export const SAMPLES: Sample[] = [
   },
 ];
 
-if (import.meta.env.DEV) {
+if (import.meta.env?.DEV) {
   for (const sample of SAMPLES) {
     for (const clue of sample.clues) {
       if (!sample.text.includes(clue.quote)) {
