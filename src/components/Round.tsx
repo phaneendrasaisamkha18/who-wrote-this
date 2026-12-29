@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useId, useState, type RefObject } from 'react';
 import NumberFlow from '@number-flow/react';
 import { ArrowRight, Check, Cpu, Flame, Pen, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -26,6 +26,7 @@ type RoundProps = {
 };
 
 function ArchivalStamp({ source, reduced }: { source: Source; reduced: boolean | null }) {
+  const filterId = useId();
   const isHuman = source === 'human';
   const color = isHuman ? '#3E6254' : '#9E4226';
   const label = isHuman ? 'HUMAN' : 'AI';
@@ -44,39 +45,47 @@ function ArchivalStamp({ source, reduced }: { source: Source; reduced: boolean |
         viewBox="0 0 82 30"
         className="overflow-visible"
       >
-        <rect
-          x="1"
-          y="1"
-          width="80"
-          height="28"
-          rx="3"
-          fill="none"
-          stroke={color}
-          strokeWidth="1.75"
-        />
-        <rect
-          x="3.5"
-          y="3.5"
-          width="75"
-          height="23"
-          rx="1.5"
-          fill="none"
-          stroke={color}
-          strokeWidth="0.75"
-          strokeOpacity="0.65"
-        />
-        <text
-          x="41"
-          y="19"
-          textAnchor="middle"
-          fill={color}
-          fontFamily='"DM Sans", sans-serif'
-          fontSize="12"
-          fontWeight="700"
-          letterSpacing="2"
-        >
-          {label}
-        </text>
+        <defs>
+          <filter id={filterId} x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <g filter={`url(#${filterId})`}>
+          <rect
+            x="1"
+            y="1"
+            width="80"
+            height="28"
+            rx="3"
+            fill="none"
+            stroke={color}
+            strokeWidth="1.75"
+          />
+          <rect
+            x="3.5"
+            y="3.5"
+            width="75"
+            height="23"
+            rx="1.5"
+            fill="none"
+            stroke={color}
+            strokeWidth="0.75"
+            strokeOpacity="0.65"
+          />
+          <text
+            x="41"
+            y="19"
+            textAnchor="middle"
+            fill={color}
+            fontFamily='"DM Sans", sans-serif'
+            fontSize="12"
+            fontWeight="700"
+            letterSpacing="2"
+          >
+            {label}
+          </text>
+        </g>
       </svg>
     </motion.div>
   );

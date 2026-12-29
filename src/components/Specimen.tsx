@@ -160,14 +160,18 @@ export function Specimen({
 
       {sample.format === 'email' && (
         <div>
-          <div className="space-y-1.5 border-b border-[#E8DFD3] pb-3 text-sm">
-            <div className="flex gap-2.5">
-              <span className="w-16 shrink-0 font-medium text-[#6B5B53]">From</span>
-              <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Unknown'}</span>
+          <div className="space-y-1 border-b border-[#E8DFD3] pb-3 text-sm">
+            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
+              <span className="font-medium text-[#6B5B53]">From</span>
+              <span className="font-medium text-[#231A16]">{sample.meta?.from ?? 'Sender'}</span>
             </div>
-            <div className="flex gap-2.5">
-              <span className="w-16 shrink-0 font-medium text-[#6B5B53]">Subject</span>
-              <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'No subject'}</span>
+            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
+              <span className="font-medium text-[#6B5B53]">To</span>
+              <span className="font-medium text-[#231A16]">All staff</span>
+            </div>
+            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
+              <span className="font-medium text-[#6B5B53]">Subject</span>
+              <span className="font-medium text-[#231A16]">{sample.meta?.subject ?? 'Subject'}</span>
             </div>
           </div>
           <p className="mt-4 whitespace-pre-line text-[1.0625rem] leading-[1.68] text-[#231A16]">
@@ -183,11 +187,15 @@ export function Specimen({
               {renderedBody}
             </p>
           </div>
+          <p className="mt-2 pl-1 text-sm text-[#6B5B53]">10:42 AM</p>
         </div>
       )}
 
       {sample.format === 'commit' && (
         <div className="border-l-[3px] border-[#231A16]/30 bg-[#F2EAE0]/65 px-5 py-4">
+          <p className="font-mono-commit mb-2.5 border-b border-[#E8DFD3] pb-2 text-sm font-medium text-[#6B5B53]">
+            main · 2 files changed
+          </p>
           <pre className="font-mono-commit whitespace-pre-wrap break-words text-[1rem] leading-[1.65] text-[#231A16]">
             {renderedBody}
           </pre>
@@ -204,8 +212,9 @@ export function Specimen({
 
       {sample.format === 'letter' && (
         <div
-          className="border-l-2 border-[#C25E3E]/30 pl-5 sm:pl-6"
+          className="border-l-2 border-[#C25E3E]/25 pl-5 sm:pl-6"
           style={{
+            boxShadow: 'inset 3px 0 0 rgba(232, 223, 211, 0.45)',
             backgroundImage:
               'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.7em - 1px), rgba(232, 223, 211, 0.7) calc(1.7em - 1px), rgba(232, 223, 211, 0.7) 1.7em)',
           }}

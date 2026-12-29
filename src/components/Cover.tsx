@@ -92,9 +92,9 @@ function HeroStamp({ visible, reduced }: { visible: boolean; reduced: boolean | 
     >
       <svg width="84" height="30" viewBox="0 0 84 30" className="overflow-visible">
         <defs>
-          <filter id={filterId} x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.8" />
+          <filter id={filterId} x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </defs>
         <g filter={`url(#${filterId})`}>
@@ -265,13 +265,17 @@ export function Cover({ bestScore, totalRounds, onStart }: CoverProps) {
                 transition={{ type: 'spring', stiffness: 260, damping: 24 }}
                 className="card-tactile pointer-events-none absolute inset-x-2 bottom-0 z-10 px-5 py-4"
               >
-                <div className="space-y-1 text-sm text-[#6B5B53]">
-                  <p>
-                    <span className="inline-block w-14">From</span>
+                <div className="space-y-0.5 text-sm text-[#6B5B53]">
+                  <p className="grid grid-cols-[4rem_1fr]">
+                    <span>From</span>
                     <span className="font-medium text-[#231A16]">Office Desk</span>
                   </p>
-                  <p>
-                    <span className="inline-block w-14">Subject</span>
+                  <p className="grid grid-cols-[4rem_1fr]">
+                    <span>To</span>
+                    <span className="font-medium text-[#231A16]">All staff</span>
+                  </p>
+                  <p className="grid grid-cols-[4rem_1fr]">
+                    <span>Subject</span>
                     <span className="font-medium text-[#231A16]">Bike rack keys</span>
                   </p>
                 </div>
@@ -295,8 +299,9 @@ export function Cover({ bestScore, totalRounds, onStart }: CoverProps) {
                 </div>
 
                 <div
-                  className="border-l-2 border-[#C25E3E]/30 pl-4"
+                  className="border-l-2 border-[#C25E3E]/25 pl-4"
                   style={{
+                    boxShadow: 'inset 3px 0 0 rgba(232, 223, 211, 0.45)',
                     backgroundImage:
                       'repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.62em - 1px), rgba(232, 223, 211, 0.72) calc(1.62em - 1px), rgba(232, 223, 211, 0.72) 1.62em)',
                   }}
